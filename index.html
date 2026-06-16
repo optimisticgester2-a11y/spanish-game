@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="apple-mobile-web-app-title" content="Aprende Español"/>
+<meta name="theme-color" content="#080808"/>
+<title>🇵🇷 Aprende Español</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;padding:0;background:#080808;font-family:'Segoe UI',system-ui,sans-serif;}
+input,button{-webkit-appearance:none;appearance:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:#333;border-radius:99px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+
+
+// ─── COURSE DATA ─────────────────────────────────────────────────────────────
+
+const LEVELS = [
+  {
+    id:1,unit:1,unitName:"Foundations",unitEmoji:"🌱",
+    name:"Saludos",subtitle:"Greetings",emoji:"👋",color:"#E8473F",
+    grammarNote:null,
+    intro:"Every Spanish conversation starts with a greeting. Puerto Ricans are famously warm — you'll hear these words the moment you walk through any family member's door. Learning these isn't just polite, it's how you show you belong.",
+    words:[
+      {spanish:"Hola",english:"Hello",pronunciation:"OH-lah",example:"Hola, ¿cómo estás? — Hello, how are you?",tip:"Works any time of day — the safest, most universal greeting."},
+      {spanish:"Buenos días",english:"Good morning",pronunciation:"BWEH-nos DEE-as",example:"¡Buenos días, mami! — Good morning, mom!",tip:"Used until around noon."},
+      {spanish:"Buenas tardes",english:"Good afternoon",pronunciation:"BWEH-nas TAR-des",example:"Buenas tardes, tío. — Good afternoon, uncle.",tip:"Used from noon until sunset."},
+      {spanish:"Buenas noches",english:"Good night",pronunciation:"BWEH-nas NO-ches",example:"Buenas noches, abuela. — Good night, grandma.",tip:"Both a greeting and a farewell in the evening."},
+      {spanish:"¿Cómo estás?",english:"How are you?",pronunciation:"KO-mo es-TAS",example:"¿Cómo estás, primo? — How are you, cousin?",tip:"Informal — use with family and friends."},
+      {spanish:"Muy bien, gracias",english:"Very well, thank you",pronunciation:"mwee BYEN, GRA-syas",example:"Muy bien, gracias. ¿Y tú? — Very well, thanks. And you?",tip:"The classic polite response to '¿Cómo estás?'"},
+      {spanish:"Mucho gusto",english:"Nice to meet you",pronunciation:"MOO-cho GOOS-to",example:"Mucho gusto en conocerte. — Nice to meet you.",tip:"Literally 'much pleasure.' Puerto Rican families say this with a kiss on the cheek."},
+      {spanish:"Hasta luego",english:"See you later",pronunciation:"AS-ta LWEH-go",example:"Hasta luego, nos vemos. — See you later.",tip:"Slightly more formal farewell. 'Adiós' also works."},
+      {spanish:"¿Y tú?",english:"And you?",pronunciation:"ee TOO",example:"Estoy bien. ¿Y tú? — I'm fine. And you?",tip:"Always return the question when someone asks how you're doing!"},
+      {spanish:"Hasta pronto",english:"See you soon",pronunciation:"AS-ta PRON-to",example:"¡Hasta pronto, familia! — See you soon, family!",tip:"Warmer than 'hasta luego' — implies you'll see them again soon."},
+    ],
+    prTip:"In Puerto Rico, 'Buenas' alone — short for any buenos/buenas greeting — is used ALL day. Morning, noon, or night. It's relaxed, warm, and totally natural. Start with 'Buenas' and you'll immediately sound like you belong.",
+    quiz:[
+      {type:"mc",question:"How do you say 'Hello'?",answer:"hola",hint:"Very short — starts with H",options:["hola","adiós","gracias","bien"]},
+      {type:"mc",question:"How do you say 'Good morning'?",answer:"buenos días",hint:"Two words — 'good days'",options:["buenas noches","buenos días","buenas tardes","mucho gusto"]},
+      {type:"mc",question:"How do you say 'Good night'?",answer:"buenas noches",hint:"Two words — 'good nights'",options:["buenos días","hasta luego","buenas noches","muy bien"]},
+      {type:"type",question:"How do you say 'Nice to meet you'?",answer:"mucho gusto",hint:"Literally 'much pleasure'"},
+      {type:"mc",question:"How do you say 'How are you?'",answer:"cómo estás",hint:"Two words, starts with C",options:["qué tal","cómo estás","hasta luego","muy bien"]},
+      {type:"mc",question:"'Hasta luego' means:",answer:"see you later",hint:"A farewell",options:["good morning","see you later","hello","thank you"]},
+      {type:"type",question:"How do you say 'And you?'",answer:"y tú",hint:"Very short — two tiny words"},
+      {type:"mc",question:"'Muy bien, gracias' means:",answer:"very well, thank you",hint:"A positive response to 'how are you?'",options:["see you soon","nice to meet you","very well, thank you","good night"]},
+    ]
+  },
+  {
+    id:2,unit:1,unitName:"Foundations",unitEmoji:"🌱",
+    name:"La Familia",subtitle:"Family",emoji:"👨‍👩‍👧‍👦",color:"#3A86FF",
+    grammarNote:{title:"Masculine & Feminine",body:"In Spanish, every noun has a gender — masculine (el) or feminine (la). Family words show this clearly: 'el hermano' (brother) vs 'la hermana' (sister). Masculine usually ends in -o, feminine in -a. This rule applies across almost all of Spanish!"},
+    intro:"Family — la familia — is the absolute core of Puerto Rican life. Knowing how to name and address your relatives in Spanish is one of the most meaningful things you can learn. These words will open doors and hearts.",
+    words:[
+      {spanish:"La madre / Mami",english:"Mother / Mom",pronunciation:"la MA-dreh / MA-mee",example:"Mami, te quiero. — Mom, I love you.",tip:"Puerto Rican adults use 'Mami' for their mothers their whole lives — it never sounds childish."},
+      {spanish:"El padre / Papi",english:"Father / Dad",pronunciation:"el PA-dreh / PA-pee",example:"¿Dónde está papi? — Where is dad?",tip:"Same as Mami — 'Papi' is affectionate and used at any age."},
+      {spanish:"La abuela",english:"Grandmother",pronunciation:"la ah-BWEH-la",example:"La abuela cocina el mejor pernil. — Grandma cooks the best pernil.",tip:"Often 'abuelita' — the -ita ending adds extra love and tenderness."},
+      {spanish:"El abuelo",english:"Grandfather",pronunciation:"el ah-BWEH-lo",example:"El abuelo cuenta historias increíbles. — Grandpa tells incredible stories.",tip:"Often called 'abuelito.' The grandparents are the heart of Puerto Rican families."},
+      {spanish:"El hermano",english:"Brother",pronunciation:"el er-MA-no",example:"Mi hermano es muy gracioso. — My brother is very funny.",tip:"Puerto Ricans also say 'mano' (short for hermano) between close friends — like 'bro.'"},
+      {spanish:"La hermana",english:"Sister",pronunciation:"la er-MA-na",example:"Mi hermana vive en Puerto Rico. — My sister lives in Puerto Rico.",tip:"You can also use 'nena' (girl) affectionately for a sister."},
+      {spanish:"El tío / La tía",english:"Uncle / Aunt",pronunciation:"el TEE-oh / la TEE-ah",example:"Tío, ¿cómo estás? — Uncle, how are you?",tip:"Close family friends are called tío/tía even without blood ties — a deep sign of respect."},
+      {spanish:"El primo / La prima",english:"Cousin (m/f)",pronunciation:"el PREE-mo / la PREE-ma",example:"Mis primos vienen esta noche. — My cousins are coming tonight.",tip:"Puerto Rican families are huge — 'primo' gets used A LOT at gatherings!"},
+      {spanish:"El hijo / La hija",english:"Son / Daughter",pronunciation:"el EE-ho / la EE-ha",example:"Mi hija habla español perfectamente. — My daughter speaks Spanish perfectly.",tip:"The 'h' in Spanish is always silent — 'hijo' sounds like 'EE-ho.'"},
+      {spanish:"Los niños",english:"The children",pronunciation:"los NEE-nyos",example:"Los niños están jugando afuera. — The children are playing outside.",tip:"'Nene/nena' is the Puerto Rican way to say little boy/little girl — very common!"},
+    ],
+    prTip:"Puerto Rican families greet each other with a kiss on the cheek — even men with their male relatives. When you meet family for the first time and say 'mucho gusto' while leaning in for a cheek kiss, you'll earn instant love and respect.",
+    quiz:[
+      {type:"mc",question:"How do you say 'grandmother'?",answer:"abuela",hint:"Starts with A, 3 syllables",options:["abuelo","abuela","prima","tía"]},
+      {type:"mc",question:"How do you say 'brother'?",answer:"hermano",hint:"Starts with H",options:["hermana","hermano","primo","hijo"]},
+      {type:"type",question:"How do you say 'aunt'?",answer:"tía",hint:"Short — 2 syllables"},
+      {type:"mc",question:"How do you say 'cousin' (female)?",answer:"prima",hint:"Sounds like 'pree-ma'",options:["primo","prima","hija","hermana"]},
+      {type:"type",question:"How do you say 'father'?",answer:"padre",hint:"Or informally: Papi"},
+      {type:"mc",question:"How do you say 'daughter'?",answer:"hija",hint:"H is silent — sounds like 'EE-ha'",options:["hijo","hija","prima","hermana"]},
+      {type:"mc",question:"'El hermano' means:",answer:"the brother",hint:"Masculine family member",options:["the sister","the cousin","the brother","the son"]},
+      {type:"type",question:"How do you say 'the children'?",answer:"los niños",hint:"Two words — 'the' + children"},
+    ]
+  },
+  {
+    id:3,unit:1,unitName:"Foundations",unitEmoji:"🌱",
+    name:"En Casa",subtitle:"At Home",emoji:"🏠",color:"#06D6A0",
+    grammarNote:{title:"Subject Pronouns",body:"Spanish has pronouns just like English: yo (I), tú (you), él/ella (he/she), nosotros (we), ellos (they). BUT — Spanish often DROPS the pronoun because the verb ending already tells you who's speaking. 'Tengo hambre' = 'I'm hungry.' The 'yo' is built into 'tengo.'"},
+    intro:"The most important Spanish conversations happen at home — at the dinner table, in the kitchen, watching the game together. These are the everyday phrases that make you feel like you actually belong at a Puerto Rican family gathering.",
+    words:[
+      {spanish:"Te quiero",english:"I love you",pronunciation:"teh KYEH-ro",example:"Te quiero mucho, abuela. — I love you so much, grandma.",tip:"'Te quiero' is everyday love. 'Te amo' is deeper and more intense — saved for special moments."},
+      {spanish:"Tengo hambre",english:"I'm hungry",pronunciation:"TEN-go AM-breh",example:"Mami, tengo hambre. — Mom, I'm hungry.",tip:"Literally 'I have hunger.' Spanish expresses hunger as something you 'have,' not 'are.'"},
+      {spanish:"Tengo sed",english:"I'm thirsty",pronunciation:"TEN-go sed",example:"Tengo sed. ¿Hay agua? — I'm thirsty. Is there water?",tip:"Same pattern as 'tengo hambre' — Spanish says 'I have thirst.'"},
+      {spanish:"La comida está deliciosa",english:"The food is delicious",pronunciation:"la ko-MEE-da es-TA de-li-SYO-sa",example:"¡La comida está deliciosa, tía! — The food is delicious, auntie!",tip:"Say this at any Puerto Rican dinner table and watch the host beam with pride."},
+      {spanish:"Por favor",english:"Please",pronunciation:"por fa-VOR",example:"¿Me puedes ayudar, por favor? — Can you help me, please?",tip:"Goes at the end or beginning of a request. Puerto Rican elders value manners deeply."},
+      {spanish:"Gracias",english:"Thank you",pronunciation:"GRA-syas",example:"Gracias por la comida. — Thank you for the food.",tip:"One of the most important words in any language. Use it constantly."},
+      {spanish:"De nada",english:"You're welcome",pronunciation:"deh NA-da",example:"— ¡Gracias! — ¡De nada, mi amor! — You're welcome, my love!",tip:"Literally 'of nothing.' Another warm response: 'Con mucho gusto' (with much pleasure)."},
+      {spanish:"Lo siento",english:"I'm sorry",pronunciation:"lo SYEN-to",example:"Lo siento, no entendí. — I'm sorry, I didn't understand.",tip:"For apologies. For 'excuse me' when passing by someone, use 'con permiso.'"},
+      {spanish:"No entiendo",english:"I don't understand",pronunciation:"no en-TYEN-do",example:"Lo siento, no entiendo. ¿Puedes repetir? — Sorry, I don't understand. Can you repeat?",tip:"Incredibly useful as a beginner! No shame — family will love helping you."},
+      {spanish:"¿Puedes repetir?",english:"Can you repeat?",pronunciation:"PWEH-des reh-peh-TEER",example:"¿Puedes repetir más despacio? — Can you repeat more slowly?",tip:"Add 'más despacio' (more slowly) and people will slow right down for you."},
+    ],
+    prTip:"In a Puerto Rican home, the host will KEEP offering you food. Saying 'La comida está deliciosa' is not optional — it's expected and deeply appreciated. When in doubt, eat and compliment!",
+    quiz:[
+      {type:"mc",question:"How do you say 'I love you'?",answer:"te quiero",hint:"Two words, starts with T",options:["te amo","te quiero","lo siento","gracias"]},
+      {type:"type",question:"How do you say 'Thank you'?",answer:"gracias",hint:"You've probably heard this before!"},
+      {type:"mc",question:"How do you say 'Please'?",answer:"por favor",hint:"Two words — you know 'favor'",options:["de nada","lo siento","por favor","gracias"]},
+      {type:"mc",question:"How do you say 'I'm hungry'?",answer:"tengo hambre",hint:"Literally 'I have hunger'",options:["tengo sed","tengo hambre","estoy cansado","no entiendo"]},
+      {type:"type",question:"How do you say 'You're welcome'?",answer:"de nada",hint:"Literally 'of nothing'"},
+      {type:"mc",question:"How do you say 'I'm sorry'?",answer:"lo siento",hint:"Two words, starts with L",options:["no entiendo","de nada","lo siento","por favor"]},
+      {type:"mc",question:"'¿Puedes repetir?' means:",answer:"can you repeat?",hint:"Useful when you don't catch something",options:["do you understand?","can you repeat?","are you okay?","what time is it?"]},
+      {type:"type",question:"How do you say 'I don't understand'?",answer:"no entiendo",hint:"Starts with 'No'"},
+    ]
+  },
+  {
+    id:4,unit:2,unitName:"Building Blocks",unitEmoji:"🧱",
+    name:"Los Números",subtitle:"Numbers 1–100",emoji:"🔢",color:"#FFB703",
+    grammarNote:{title:"How Numbers Work",body:"1–10 are the foundation — memorize these first. Numbers 16–19 fuse together (dieciséis, diecisiete, dieciocho, diecinueve). For 21+, use a number + 'y' (and) + single digit: 'treinta y dos' (32). Once you know 1–30 and the tens, you can say ANY number up to 100!"},
+    intro:"Numbers unlock so much daily conversation — ages, prices, addresses, phone numbers, telling time. Once you can count to 100 in Spanish, you'll be surprised how often it comes up with family.",
+    words:[
+      {spanish:"uno, dos, tres",english:"one, two, three",pronunciation:"OO-no, dos, tres",example:"Uno, dos, tres — ¡vamos! — One, two, three — let's go!",tip:"'Uno' becomes 'un' before a masculine noun: 'un momento.'"},
+      {spanish:"cuatro, cinco, seis",english:"four, five, six",pronunciation:"KWA-tro, SEEN-ko, says",example:"Tengo cinco primos. — I have five cousins.",tip:"'Seis' sounds like 'says' in English — easy to remember!"},
+      {spanish:"siete, ocho, nueve",english:"seven, eight, nine",pronunciation:"SYEH-teh, OH-cho, NWEH-beh",example:"Son las nueve de la mañana. — It's nine in the morning.",tip:"'Ocho' is super important for telling time and dates."},
+      {spanish:"diez, once, doce",english:"ten, eleven, twelve",pronunciation:"DYEZ, ON-seh, DOH-seh",example:"Son las doce — es mediodía. — It's twelve — it's noon.",tip:"After 'doce,' numbers start combining: trece (13), catorce (14), quince (15)."},
+      {spanish:"trece, catorce, quince",english:"thirteen, fourteen, fifteen",pronunciation:"TREH-seh, ka-TOR-seh, KEEN-seh",example:"Tengo quince años. — I am fifteen years old.",tip:"'Quince' names the famous quinceañera — a girl's 15th birthday celebration!"},
+      {spanish:"veinte, veintiuno",english:"twenty, twenty-one",pronunciation:"BEYN-teh, beyn-TYOO-no",example:"Tengo veintiuno años. — I am twenty-one.",tip:"16–19 fuse: dieciséis, diecisiete, dieciocho, diecinueve. 21–29 use 'veinti-'."},
+      {spanish:"treinta, cuarenta, cincuenta",english:"thirty, forty, fifty",pronunciation:"TREYN-ta, kwa-REN-ta, seen-KWEN-ta",example:"Cuesta cuarenta dólares. — It costs forty dollars.",tip:"After 30, use 'y': 'treinta y uno' (31), 'cuarenta y dos' (42), etc."},
+      {spanish:"sesenta, setenta, ochenta, noventa",english:"sixty, seventy, eighty, ninety",pronunciation:"seh-SEN-ta, seh-TEN-ta, o-CHEN-ta, no-BEN-ta",example:"Mi abuela tiene setenta años. — My grandmother is seventy.",tip:"Most tens end in '-enta.' Easy pattern once you see it!"},
+      {spanish:"cien / ciento",english:"one hundred / one hundred and...",pronunciation:"SYEN / SYEN-to",example:"Cuesta cien dólares. Ciento cinco personas. — Costs 100 dollars. 105 people.",tip:"'Cien' = exactly 100. 'Ciento' = 100 + more. Important distinction!"},
+      {spanish:"¿Cuántos años tienes?",english:"How old are you?",pronunciation:"KWAN-tos A-nyos TYEH-nes",example:"¿Cuántos años tienes, primo? — How old are you, cousin?",tip:"Answer: 'Tengo ___ años.' Literally 'I have ___ years.'"},
+    ],
+    prTip:"The quinceañera is one of the most important events in Puerto Rican and Latin culture — a girl's 15th birthday (quince años) celebrated like a wedding. Knowing 'quince' isn't just a number — it's cultural knowledge that will resonate deeply with your family.",
+    quiz:[
+      {type:"mc",question:"How do you say 'five'?",answer:"cinco",hint:"Sounds like 'SEEN-ko'",options:["cuatro","cinco","seis","siete"]},
+      {type:"type",question:"How do you say 'ten'?",answer:"diez",hint:"Sounds like 'DYEZ'"},
+      {type:"mc",question:"How do you say 'twenty'?",answer:"veinte",hint:"Sounds like 'BEYN-teh'",options:["diez","treinta","veinte","quince"]},
+      {type:"mc",question:"How do you say 'one hundred'?",answer:"cien",hint:"Short — one syllable",options:["ciento","cincuenta","cien","noventa"]},
+      {type:"mc",question:"'Cuarenta' means:",answer:"forty",hint:"One of the tens",options:["thirty","fifty","forty","fourteen"]},
+      {type:"type",question:"How do you say 'How old are you?'",answer:"cuántos años tienes",hint:"Three words, starts with C"},
+      {type:"mc",question:"How do you say 'fifteen'?",answer:"quince",hint:"Important cultural number — quinceañera!",options:["trece","catorce","quince","dieciséis"]},
+      {type:"type",question:"How do you say 'thirty'?",answer:"treinta",hint:"Sounds like 'TREYN-ta'"},
+    ]
+  },
+  {
+    id:5,unit:2,unitName:"Building Blocks",unitEmoji:"🧱",
+    name:"Los Colores",subtitle:"Colors & Descriptions",emoji:"🎨",color:"#8338EC",
+    grammarNote:{title:"Adjective Agreement",body:"In Spanish, adjectives MUST match the gender and number of the noun they describe. 'El carro rojo' (the red car — masculine) vs 'La camisa roja' (the red shirt — feminine). Most adjectives: add -o for masculine, -a for feminine. Adjectives ending in -e or a consonant (verde, azul) stay the same for both genders."},
+    intro:"Colors are among the first things we describe in any language — clothes, food, the sky, a car. Learning them also teaches you a crucial Spanish rule: adjectives must agree with the noun they describe.",
+    words:[
+      {spanish:"rojo / roja",english:"red",pronunciation:"ROH-ho / ROH-ha",example:"El carro es rojo. La camisa es roja.",tip:"The Puerto Rican flag has red — rojo is everywhere on the island!"},
+      {spanish:"azul",english:"blue",pronunciation:"ah-SOOL",example:"El cielo es azul. — The sky is blue.",tip:"Stays the same for masculine and feminine — ends in a consonant."},
+      {spanish:"verde",english:"green",pronunciation:"BER-deh",example:"Las montañas son verdes. — The mountains are green.",tip:"Ends in -e, so no gender change needed."},
+      {spanish:"amarillo / amarilla",english:"yellow",pronunciation:"ah-ma-REE-yo",example:"El plátano es amarillo. — The banana is yellow.",tip:"Plantains (plátanos) are a staple — yellow (ripe) or green (unripe) changes how they're cooked!"},
+      {spanish:"blanco / blanca",english:"white",pronunciation:"BLAN-ko / BLAN-ka",example:"La arena es blanca. — The sand is white.",tip:"Puerto Rico has famous white sand beaches!"},
+      {spanish:"negro / negra",english:"black",pronunciation:"NEH-gro / NEH-gra",example:"El café negro es fuerte. — Black coffee is strong.",tip:"Puerto Rican coffee culture is serious — café negro is a daily ritual."},
+      {spanish:"rosado / rosa",english:"pink",pronunciation:"ro-SA-do / RO-sa",example:"Las flores son rosadas. — The flowers are pink.",tip:"'Rosa' also means 'rose' (the flower)."},
+      {spanish:"marrón / café",english:"brown",pronunciation:"ma-RRON / ka-FEH",example:"Sus ojos son café. — His/her eyes are brown.",tip:"In Puerto Rico, 'café' (literally: coffee) is commonly used for brown!"},
+      {spanish:"gris",english:"gray",pronunciation:"grees",example:"El cielo está gris hoy. — The sky is gray today.",tip:"Stays the same for masculine and feminine."},
+      {spanish:"morado / morada",english:"purple",pronunciation:"mo-RA-do / mo-RA-da",example:"La flor morada es preciosa. — The purple flower is beautiful.",tip:"Puerto Rico's national flower comes in striking purple-red shades."},
+    ],
+    prTip:"Puerto Rico's colors are vivid everywhere — the red, white, and blue flag, turquoise ocean, green mountains, golden beaches. When you talk about the island, you'll use color words constantly.",
+    quiz:[
+      {type:"mc",question:"How do you say 'red'?",answer:"rojo",hint:"Think of the Puerto Rican flag",options:["rojo","rosado","marrón","azul"]},
+      {type:"type",question:"How do you say 'blue'?",answer:"azul",hint:"Ends in L — no gender change"},
+      {type:"mc",question:"How do you say 'green'?",answer:"verde",hint:"Ends in E — no gender change",options:["amarillo","verde","blanco","gris"]},
+      {type:"mc",question:"How do you say 'white'?",answer:"blanco",hint:"Think white sand beaches",options:["negro","blanco","gris","rosa"]},
+      {type:"mc",question:"'Amarillo' means:",answer:"yellow",hint:"Color of a ripe plátano",options:["orange","yellow","green","gold"]},
+      {type:"type",question:"How do you say 'brown' (Puerto Rican style)?",answer:"café",hint:"Also means 'coffee'"},
+      {type:"mc",question:"La flor es ___. (The flower is purple — feminine)",answer:"morada",hint:"Feminine form of purple",options:["morado","morada","rosado","roja"]},
+      {type:"type",question:"How do you say 'gray'?",answer:"gris",hint:"Same for both genders"},
+    ]
+  },
+  {
+    id:6,unit:2,unitName:"Building Blocks",unitEmoji:"🧱",
+    name:"El Tiempo",subtitle:"Days, Months & Time",emoji:"📅",color:"#FB5607",
+    grammarNote:{title:"Telling Time in Spanish",body:"'Son las ___' = It's ___ o'clock (plural). BUT use 'Es la una' for 1:00 — singular. For minutes: 'Son las tres y veinte' (3:20). Half past: 'Son las cuatro y media' (4:30). Quarter to: 'Son las cinco menos cuarto' (4:45). AM = de la mañana. PM = de la tarde / de la noche."},
+    intro:"Time and dates come up in every conversation — making plans, telling stories, asking when something happens. Spanish days and months are similar enough to English that they'll click quickly.",
+    words:[
+      {spanish:"lunes, martes, miércoles",english:"Monday, Tuesday, Wednesday",pronunciation:"LOO-nes, MAR-tes, MYER-ko-les",example:"El lunes tenemos familia. — On Monday we have family over.",tip:"Days of the week are NOT capitalized in Spanish!"},
+      {spanish:"jueves, viernes",english:"Thursday, Friday",pronunciation:"HWEH-bes, BYER-nes",example:"El viernes es la fiesta. — The party is on Friday.",tip:"'Viernes' comes from 'Venus' — same root as the English word!"},
+      {spanish:"sábado, domingo",english:"Saturday, Sunday",pronunciation:"SA-ba-do, do-MEEN-go",example:"El domingo vamos a la iglesia. — On Sunday we go to church.",tip:"'Domingo' comes from 'Dominus' (Lord) — Sunday as the Lord's Day."},
+      {spanish:"hoy, mañana, ayer",english:"today, tomorrow, yesterday",pronunciation:"oy, ma-NYA-na, ah-YER",example:"Hoy cocina abuela. — Today grandma is cooking.",tip:"'Mañana' also means 'morning' — context tells you which!"},
+      {spanish:"esta semana / el fin de semana",english:"this week / the weekend",pronunciation:"ES-ta seh-MA-na / el feen deh seh-MA-na",example:"Este fin de semana visitamos a la familia.",tip:"The weekend (fin de semana) is sacred in Puerto Rican culture."},
+      {spanish:"enero, febrero, marzo",english:"January, February, March",pronunciation:"eh-NEH-ro, feh-BREH-ro, MAR-so",example:"Enero es el mes nuevo. — January is the new month.",tip:"Months are NOT capitalized in Spanish either!"},
+      {spanish:"abril, mayo, junio, julio",english:"April, May, June, July",pronunciation:"ah-BREEL, MA-yo, HOO-nyo, HOO-lyo",example:"Julio es el mes más caliente. — July is the hottest month.",tip:"In Puerto Rico, July is peak summer — these months see the most family beach trips."},
+      {spanish:"agosto, septiembre, octubre",english:"August, September, October",pronunciation:"ah-GOOS-to, sep-TYEM-breh, ok-TOO-breh",example:"Octubre tiene la mejor temperatura. — October has the best temperature.",tip:"Puerto Rican weather stays warm almost year-round — a tropical paradise!"},
+      {spanish:"noviembre, diciembre",english:"November, December",pronunciation:"no-BYEM-breh, dee-SYEM-breh",example:"Diciembre es el mes de la familia y la Navidad. — December is the month of family and Christmas.",tip:"Puerto Rican Navidad (Christmas) runs from mid-November to January 6 (Three Kings Day)!"},
+      {spanish:"¿Qué hora es?",english:"What time is it?",pronunciation:"keh OH-ra es",example:"¿Qué hora es? — Son las tres. — It's three o'clock.",tip:"'¿A qué hora...?' (At what time...?) is essential for making plans."},
+    ],
+    prTip:"Puerto Rican Time (PR time) is real! If a party starts at 7pm, the host doesn't expect guests until 7:30–8pm. But at grandma's house for Sunday dinner? Be on time. Knowing the difference between social time and family time is cultural fluency.",
+    quiz:[
+      {type:"mc",question:"How do you say 'today'?",answer:"hoy",hint:"Very short — one syllable!",options:["ayer","hoy","mañana","ahora"]},
+      {type:"type",question:"How do you say 'tomorrow'?",answer:"mañana",hint:"The ñ makes a 'nya' sound"},
+      {type:"mc",question:"How do you say 'Friday'?",answer:"viernes",hint:"Named after Venus",options:["jueves","sábado","viernes","lunes"]},
+      {type:"mc",question:"How do you say 'Sunday'?",answer:"domingo",hint:"Starts with D, 3 syllables",options:["lunes","domingo","sábado","martes"]},
+      {type:"type",question:"How do you say 'What time is it?'",answer:"qué hora es",hint:"Three words, starts with Q"},
+      {type:"mc",question:"How do you say 'yesterday'?",answer:"ayer",hint:"Two syllables, starts with A",options:["mañana","hoy","ayer","antes"]},
+      {type:"mc",question:"'Son las tres y media' means:",answer:"it's three thirty",hint:"'Media' means half",options:["it's three fifteen","it's three forty-five","it's three thirty","it's three o'clock"]},
+      {type:"type",question:"How do you say 'December'?",answer:"diciembre",hint:"Month of Navidad!"},
+    ]
+  },
+  {
+    id:7,unit:3,unitName:"Real Conversations",unitEmoji:"💬",
+    name:"Comida y Bebida",subtitle:"Food & Drink",emoji:"🍽️",color:"#E63946",
+    grammarNote:{title:"Hay — There is / There are",body:"'Hay' is one of the most useful Spanish words. It means both 'there is' AND 'there are' — one word for both! '¿Hay arroz?' (Is there rice?) '¡Hay mucha comida!' (There's a lot of food!). Negative: 'No hay café.' (There's no coffee.) Simple, powerful, essential."},
+    intro:"Food is the heart of Puerto Rican culture. La mesa (the table) is where families connect, argue, laugh, and celebrate. Knowing how to talk about food — and how to compliment it — is essential for any family gathering.",
+    words:[
+      {spanish:"el arroz con gandules",english:"rice with pigeon peas",pronunciation:"el a-RROS kon gan-DOO-les",example:"El arroz con gandules de abuela es el mejor del mundo.",tip:"The national dish of Puerto Rico. Eat it. Compliment it. Eat more."},
+      {spanish:"el pernil",english:"slow-roasted pork shoulder",pronunciation:"el per-NEEL",example:"El pernil se cocina toda la noche. — The pernil cooks all night.",tip:"The centerpiece of Puerto Rican holiday meals. If abuela makes pernil, you are BLESSED."},
+      {spanish:"los tostones",english:"fried green plantains",pronunciation:"los tos-TO-nes",example:"¿Me puedes pasar los tostones? — Can you pass me the tostones?",tip:"Smashed twice and fried — crispy outside, soft inside. Ask for them and win friends for life."},
+      {spanish:"¡Está rico!",english:"It's delicious!",pronunciation:"es-TA REE-ko",example:"¡Está rico, tía! — It's delicious, auntie!",tip:"The most important food phrase you'll ever say. Mandatory at every Puerto Rican dinner table."},
+      {spanish:"¿Quieres más?",english:"Do you want more?",pronunciation:"KYEH-res mas",example:"¿Quieres más arroz? — Do you want more rice?",tip:"You WILL be asked this multiple times. The answer is almost always 'Sí, por favor.'"},
+      {spanish:"Estoy lleno / llena",english:"I'm full (m/f)",pronunciation:"es-TOY YEH-no / YEH-na",example:"Estoy lleno, pero está delicioso.",tip:"Always pair this with a compliment — 'pero está rico' — so the host doesn't feel rejected!"},
+      {spanish:"¿Hay café?",english:"Is there coffee?",pronunciation:"ay ka-FEH",example:"¿Hay café? Me encanta el café puertorriqueño.",tip:"Puerto Rican coffee is world-class. Asking for it and complimenting it wins serious points."},
+      {spanish:"¡Buen provecho!",english:"Enjoy your meal!",pronunciation:"bwen pro-BEH-cho",example:"¡Buen provecho a todos! — Enjoy your meal, everyone!",tip:"Say this before eating or when you see someone eating. Very expected in Puerto Rican culture."},
+      {spanish:"el agua / el jugo",english:"water / juice",pronunciation:"el A-gwa / el HOO-go",example:"¿Puedo tomar agua, por favor? — Can I have water, please?",tip:"'Jugo de china' = orange juice in Puerto Rico. 'China' means orange on the island — unique PR term!"},
+      {spanish:"la receta",english:"the recipe",pronunciation:"la reh-SEH-ta",example:"Abuela, ¿me das la receta? — Grandma, will you give me the recipe?",tip:"Asking for abuela's recipe is the highest compliment. She may or may not actually share it."},
+    ],
+    prTip:"At a Puerto Rican gathering, refusing food can feel offensive. The magic phrase after eating: '¡Estaba delicioso!' (It WAS delicious!) — past tense 'estaba' shows you finished and loved every bite.",
+    quiz:[
+      {type:"mc",question:"How do you say 'It's delicious!'?",answer:"está rico",hint:"Two words, starts with E",options:["muy bueno","está rico","me gusta","qué sabroso"]},
+      {type:"type",question:"How do you say 'I'm full' (male)?",answer:"estoy lleno",hint:"Two words, starts with E"},
+      {type:"mc",question:"How do you say 'Enjoy your meal!'?",answer:"buen provecho",hint:"Two words — a mealtime greeting",options:["buen provecho","muy rico","gracias","que aproveche"]},
+      {type:"mc",question:"'¿Quieres más?' means:",answer:"do you want more?",hint:"Asked by a generous host",options:["are you full?","is it good?","do you want more?","can you pass it?"]},
+      {type:"type",question:"How do you say 'Is there coffee?'",answer:"hay café",hint:"'Hay' means 'there is/are'"},
+      {type:"mc",question:"'La receta' means:",answer:"the recipe",hint:"What you ask abuela for",options:["the restaurant","the table","the recipe","the meal"]},
+      {type:"mc",question:"How do you say 'water'?",answer:"agua",hint:"Starts with A",options:["jugo","café","agua","leche"]},
+      {type:"type",question:"How do you say 'fried green plantains'?",answer:"tostones",hint:"A Puerto Rican staple"},
+    ]
+  },
+  {
+    id:8,unit:3,unitName:"Real Conversations",unitEmoji:"💬",
+    name:"Emociones",subtitle:"Feelings & Emotions",emoji:"❤️",color:"#FF006E",
+    grammarNote:{title:"Emotions Always Use ESTAR",body:"Emotions and feelings ALWAYS use ESTAR (not SER) because they're temporary states. 'Estoy feliz' (I'm happy right now). 'Estoy triste' (I'm sad right now). Remember: SER = permanent identity. ESTAR = temporary condition. Feelings change — so they use ESTAR."},
+    intro:"Being able to express how you feel and ask about others is what makes a language come alive. These phrases turn your Spanish from a tourist experience into a real human connection — and your family will feel the difference.",
+    words:[
+      {spanish:"Estoy feliz",english:"I am happy",pronunciation:"es-TOY feh-LEES",example:"Estoy feliz de estar aquí con ustedes. — I am happy to be here with all of you.",tip:"Also: 'Estoy contento/a' — very common alternative for happy/content."},
+      {spanish:"Estoy triste",english:"I am sad",pronunciation:"es-TOY TREES-teh",example:"Estoy triste porque extraño la isla.",tip:"Expressing sadness openly is normal in Puerto Rican culture — emotions are shared, not hidden."},
+      {spanish:"Estoy cansado / cansada",english:"I am tired (m/f)",pronunciation:"es-TOY kan-SA-do",example:"Estoy muy cansada después del trabajo.",tip:"Remember to match the ending to your gender: -o if male, -a if female."},
+      {spanish:"Estoy emocionado / emocionada",english:"I am excited (m/f)",pronunciation:"es-TOY eh-mo-syo-NA-do",example:"¡Estoy tan emocionado de verte! — I am so excited to see you!",tip:"Puerto Ricans are expressive — don't be afraid to show excitement! '¡Wepa!' works too."},
+      {spanish:"Estoy nervioso / nerviosa",english:"I am nervous (m/f)",pronunciation:"es-TOY ner-BYO-so",example:"Estoy nerviosa de conocer a toda la familia.",tip:"Admitting nerves is endearing — family will immediately try to put you at ease."},
+      {spanish:"Te extraño",english:"I miss you",pronunciation:"teh ex-TRA-nyo",example:"Te extraño tanto. — I miss you so much.",tip:"One of the most powerful phrases for connecting with distant family. Use it freely and often."},
+      {spanish:"Estoy orgulloso / orgullosa",english:"I am proud (m/f)",pronunciation:"es-TOY or-gu-YO-so",example:"Estoy orgulloso de mis raíces puertorriqueñas.",tip:"Saying this about your heritage will genuinely move your family. It matters deeply to them."},
+      {spanish:"Me alegra verte",english:"I'm glad to see you",pronunciation:"meh ah-LEH-gra BER-teh",example:"Me alegra mucho verte, tía. — I'm so glad to see you, auntie.",tip:"Warmer and more personal than 'mucho gusto.' Use it with family you haven't seen in a while."},
+      {spanish:"¿Cómo te sientes?",english:"How do you feel?",pronunciation:"KO-mo teh SYEN-tes",example:"Abuela, ¿cómo te sientes hoy?",tip:"Asking this of elders shows deep care and respect — it will be very appreciated."},
+      {spanish:"Lo más importante",english:"The most important thing",pronunciation:"lo mas im-por-TAN-teh",example:"Lo más importante es estar juntos. — The most important thing is being together.",tip:"A deeply Puerto Rican sentiment — family togetherness above everything else."},
+    ],
+    prTip:"'Te extraño' — I miss you — might be the most important phrase for reconnecting with family. Many Puerto Rican families are spread across the island and the mainland. Saying 'te extraño' in Spanish hits differently than English. That's the power of this language.",
+    quiz:[
+      {type:"mc",question:"How do you say 'I am happy'?",answer:"estoy feliz",hint:"Two words, starts with E",options:["soy feliz","estoy feliz","me siento bien","estoy contento"]},
+      {type:"type",question:"How do you say 'I miss you'?",answer:"te extraño",hint:"Two words, starts with T"},
+      {type:"mc",question:"How do you say 'I am tired'?",answer:"estoy cansado",hint:"Two words, second starts with C",options:["estoy aburrido","estoy cansado","estoy enfermo","estoy ocupado"]},
+      {type:"type",question:"How do you say 'How do you feel?'",answer:"cómo te sientes",hint:"Three words, starts with C"},
+      {type:"mc",question:"How do you say 'I am proud'?",answer:"estoy orgulloso",hint:"Two words, second is a long word",options:["estoy emocionado","estoy orgulloso","soy orgulloso","me siento bien"]},
+      {type:"mc",question:"'Me alegra verte' means:",answer:"i'm glad to see you",hint:"A warm greeting for someone you care about",options:["nice to meet you","i miss you","i'm glad to see you","i love you"]},
+      {type:"type",question:"How do you say 'I am excited' (male)?",answer:"estoy emocionado",hint:"Two words, second ends in -ado"},
+      {type:"mc",question:"How do you say 'I am nervous'?",answer:"estoy nervioso",hint:"Two words, second ends in -oso",options:["estoy triste","estoy nervioso","tengo miedo","estoy preocupado"]},
+    ]
+  },
+  {
+    id:9,unit:3,unitName:"Real Conversations",unitEmoji:"💬",
+    name:"En la Calle",subtitle:"Getting Around",emoji:"🗺️",color:"#48CAE4",
+    grammarNote:{title:"Formal vs. Informal — Tú vs. Usted",body:"Spanish has two ways to say 'you': TÚ (informal — friends, family, peers) and USTED (formal — strangers, elders, authority). In Puerto Rico, 'usted' is commonly used with elders even within families — a sign of deep respect. 'Tú hablas' vs 'Usted habla.' Same meaning, very different social signal."},
+    intro:"Whether you're visiting Puerto Rico or navigating a Spanish-speaking neighborhood, these phrases help you move through the world confidently. Being able to ask for help in Spanish shows cultural respect.",
+    words:[
+      {spanish:"¿Dónde está...?",english:"Where is...?",pronunciation:"DON-deh es-TA",example:"¿Dónde está el baño? — Where is the bathroom?",tip:"THE most essential getting-around phrase. Follow with any place: el banco, la tienda, la farmacia."},
+      {spanish:"a la derecha / a la izquierda",english:"to the right / to the left",pronunciation:"a la deh-REH-cha / a la ees-KYER-da",example:"El banco está a la derecha. — The bank is to the right.",tip:"Memorize these — people give directions quickly and you need to catch left vs. right instantly."},
+      {spanish:"todo recto",english:"straight ahead",pronunciation:"TO-do REK-to",example:"Sigue todo recto por dos cuadras. — Go straight ahead for two blocks.",tip:"'Sigue' means 'continue' — very common in directions."},
+      {spanish:"cerca / lejos",english:"near / far",pronunciation:"SER-ka / LEH-hos",example:"¿Está cerca? — Es un poco lejos. — Is it near? — It's a little far.",tip:"Ask '¿Está cerca?' before walking — Puerto Rican distances can be surprising in the heat!"},
+      {spanish:"¿Cuánto cuesta?",english:"How much does it cost?",pronunciation:"KWAN-to KWES-ta",example:"¿Cuánto cuesta el pasaje? — How much does the fare cost?",tip:"Essential for markets, taxis, and shops. In Puerto Rico's markets, this starts negotiations!"},
+      {spanish:"Necesito ayuda",english:"I need help",pronunciation:"neh-seh-SEE-to ah-YOO-da",example:"Disculpe, necesito ayuda. — Excuse me, I need help.",tip:"Puerto Ricans are genuinely helpful to anyone who asks politely. Don't be afraid to use this."},
+      {spanish:"Disculpe / Con permiso",english:"Excuse me / Pardon me (to pass)",pronunciation:"dees-KOOL-peh / kon per-MEE-so",example:"Disculpe, ¿dónde está la farmacia?",tip:"'Disculpe' to get attention. 'Con permiso' when physically passing by someone."},
+      {spanish:"No hablo español muy bien",english:"I don't speak Spanish very well",pronunciation:"no AH-blo es-pa-NYOL mwee BYEN",example:"No hablo español muy bien, estoy aprendiendo.",tip:"Say this and watch people slow down, simplify, and become incredibly helpful."},
+      {spanish:"Estoy aprendiendo español",english:"I'm learning Spanish",pronunciation:"es-TOY ah-pren-DYEN-do es-pa-NYOL",example:"Estoy aprendiendo español para hablar con mi familia.",tip:"Puerto Rican strangers often become instant cheerleaders when they hear this. Heartwarming!"},
+      {spanish:"¿Puede repetir más despacio?",english:"Can you repeat more slowly?",pronunciation:"PWEH-deh reh-peh-TEER mas des-PA-syo",example:"¿Puede repetir más despacio, por favor?",tip:"Use 'usted' form ('puede') with strangers — more polite in public."},
+    ],
+    prTip:"In Puerto Rico, people give directions using landmarks — 'turn right at the colmado (corner store), go past the church, turn left at the gas station.' Learning: 'la iglesia' (church), 'el supermercado' (supermarket), 'la farmacia' (pharmacy) will help enormously.",
+    quiz:[
+      {type:"mc",question:"How do you say 'Where is...?'",answer:"dónde está",hint:"Two words, starts with D",options:["dónde está","qué es","cómo llego","por dónde"]},
+      {type:"type",question:"How do you say 'to the right'?",answer:"a la derecha",hint:"Three words, starts with A"},
+      {type:"mc",question:"How do you say 'straight ahead'?",answer:"todo recto",hint:"Two words, starts with T",options:["todo recto","a la derecha","hacia atrás","a la vuelta"]},
+      {type:"type",question:"How do you say 'How much does it cost?'",answer:"cuánto cuesta",hint:"Two words, starts with C"},
+      {type:"mc",question:"How do you say 'I need help'?",answer:"necesito ayuda",hint:"Two words, starts with N",options:["quiero ayuda","necesito ayuda","tengo problema","busco ayuda"]},
+      {type:"mc",question:"'Con permiso' means:",answer:"excuse me (to pass by)",hint:"Used when physically passing someone",options:["i'm sorry","excuse me (to get attention)","excuse me (to pass by)","please help me"]},
+      {type:"type",question:"How do you say 'I'm learning Spanish'?",answer:"estoy aprendiendo español",hint:"Three words, starts with E"},
+      {type:"mc",question:"'Cerca' means:",answer:"near",hint:"Opposite of 'lejos'",options:["far","near","here","there"]},
+    ]
+  },
+  {
+    id:10,unit:4,unitName:"Grammar Essentials",unitEmoji:"📚",
+    name:"Ser vs. Estar",subtitle:"The Two 'To Be' Verbs",emoji:"⚖️",color:"#F4A261",
+    grammarNote:{title:"The Most Important Concept in Spanish",body:"English has one verb 'to be.' Spanish has TWO: SER and ESTAR.\n\nSER = permanent / fundamental identity (who you are, where you're from, your job, personality).\n\nESTAR = temporary / changeable states (how you feel, where you are right now, conditions).\n\nSame adjective, different meaning: 'Es aburrido' = He IS boring (his personality). 'Está aburrido' = He IS bored (right now). One verb, totally different statement!"},
+    intro:"SER vs. ESTAR is the concept that confuses English speakers most — and also the one that, once it clicks, makes everything fall into place. Don't just memorize rules: try to feel the difference between who you ARE (SER) vs. how you ARE right now (ESTAR).",
+    words:[
+      {spanish:"Soy (yo soy)",english:"I am [permanent identity]",pronunciation:"soy",example:"Soy puertorriqueño. Soy músico. — I am Puerto Rican. I am a musician.",tip:"SER: Use for name, nationality, profession, personality, permanent traits, relationships."},
+      {spanish:"Eres (tú eres)",english:"You are [permanent]",pronunciation:"EH-res",example:"Eres muy inteligente. Eres mi primo.",tip:"Note: if using formal 'usted,' it's 'es' — same as he/she."},
+      {spanish:"Es (él/ella es)",english:"He/She is [permanent]",pronunciation:"es",example:"Ella es mi hermana. Es doctora.",tip:"SER for profession: no article needed! 'Es médico' (not 'es un médico')."},
+      {spanish:"Somos (nosotros somos)",english:"We are [permanent]",pronunciation:"SO-mos",example:"Somos boricuas con mucho orgullo. — We are Puerto Ricans with pride.",tip:"'Somos familia' — We are family. One of the most beautiful phrases in Spanish."},
+      {spanish:"Estoy (yo estoy)",english:"I am [temporary state]",pronunciation:"es-TOY",example:"Estoy en casa. Estoy cansado. Estoy feliz.",tip:"ESTAR: Use for feelings, location, conditions, states that can change."},
+      {spanish:"Estás (tú estás)",english:"You are [state right now]",pronunciation:"es-TAS",example:"¿Estás bien? ¿Dónde estás?",tip:"'¿Estás bien?' — Are you okay? — a question you'll hear constantly in caring Puerto Rican families."},
+      {spanish:"Está (él/ella está)",english:"He/She is [state right now]",pronunciation:"es-TA",example:"Abuela está cansada hoy. El café está caliente.",tip:"Coffee BEING hot is temporary (it'll cool down) — so ESTAR. Permanent traits use SER."},
+      {spanish:"Estamos (nosotros estamos)",english:"We are [state right now]",pronunciation:"es-TA-mos",example:"Estamos muy contentos de estar aquí.",tip:"'Estamos juntos' — We are together — a cherished phrase in Puerto Rican families."},
+    ],
+    prTip:"A classic PR example: 'La abuela ES increíble' (Grandma IS incredible — her permanent character) vs. 'La abuela ESTÁ increíble hoy' (Grandma IS looking incredible today — temporary). One verb change, very different compliment. This will make your Spanish sound genuinely fluent.",
+    quiz:[
+      {type:"fill",question:"___ puertorriqueño. (I am Puerto Rican — identity)",answer:"soy",hint:"Use SER — nationality is permanent identity",options:["estoy","soy","es","eres"]},
+      {type:"fill",question:"___ cansada ahora. (I am tired right now)",answer:"estoy",hint:"Use ESTAR — tiredness is temporary",options:["soy","eres","estoy","está"]},
+      {type:"fill",question:"Ella ___ mi hermana. (She is my sister — permanent)",answer:"es",hint:"Use SER — family relationships are permanent",options:["está","es","estás","eres"]},
+      {type:"fill",question:"¿___ bien? (Are you okay right now?)",answer:"estás",hint:"Use ESTAR — current state, informal 'you'",options:["eres","somos","estás","está"]},
+      {type:"fill",question:"El café ___ caliente. (The coffee is hot — temporary)",answer:"está",hint:"Use ESTAR — heat is temporary",options:["es","está","estás","estoy"]},
+      {type:"fill",question:"Nosotros ___ familia. (We are family — permanent)",answer:"somos",hint:"Use SER plural — relationships are permanent",options:["estamos","somos","son","están"]},
+      {type:"mc",question:"Which verb for location: 'I am at home'?",answer:"estar",hint:"Location = temporary state",options:["ser","estar","tener","ir"]},
+      {type:"mc",question:"Which verb for profession: 'She is a doctor'?",answer:"ser",hint:"Profession = permanent identity",options:["estar","ser","tener","hacer"]},
+    ]
+  },
+  {
+    id:11,unit:4,unitName:"Grammar Essentials",unitEmoji:"📚",
+    name:"Verbos Clave",subtitle:"Essential Verbs",emoji:"⚡",color:"#7209B7",
+    grammarNote:{title:"Present Tense Conjugation",body:"Spanish verbs change ending based on WHO is doing the action. -AR verbs (hablar): yo habl-o, tú habl-as, él habl-a, nosotros habl-amos. -ER verbs (comer): yo com-o, tú com-es, él com-e, nosotros com-emos. -IR verbs (vivir): yo viv-o, tú viv-es, él viv-e, nosotros viv-imos. Learn one pattern and you can conjugate hundreds of verbs!"},
+    intro:"Verbs are the engine of language. These are the verbs you'll use in almost every sentence. Learn the 'I' form (yo) first, then the 'you' form (tú), and you'll be able to have basic conversations immediately.",
+    words:[
+      {spanish:"querer → quiero / quieres",english:"to want → I want / you want",pronunciation:"keh-RER / KYEH-ro / KYEH-res",example:"Quiero aprender español. ¿Quieres ayudarme?",tip:"VERY common verb. 'Quiero' appears in dozens of essential phrases."},
+      {spanish:"poder → puedo / puedes",english:"to be able to → I can / you can",pronunciation:"po-DER / PWEH-do / PWEH-des",example:"¿Puedes hablar más despacio? — Can you speak more slowly?",tip:"One of the most useful verbs for a beginner — 'can I?' / 'can you?'"},
+      {spanish:"ir → voy / vas",english:"to go → I go / you go",pronunciation:"eer / boy / bas",example:"Voy a la casa de abuela. ¿Vas también?",tip:"'Voy a + infinitive' = near future! 'Voy a comer' = I'm going to eat. Super versatile!"},
+      {spanish:"tener → tengo / tienes",english:"to have → I have / you have",pronunciation:"teh-NER / TEN-go / TYEH-nes",example:"Tengo una pregunta. ¿Tienes tiempo?",tip:"Beyond possession, 'tener' expresses age, hunger, thirst, and many expressions."},
+      {spanish:"hablar → hablo / hablas",english:"to speak → I speak / you speak",pronunciation:"ah-BLAR / AH-blo / AH-blas",example:"Hablo un poco de español. ¿Hablas inglés?",tip:"A regular -AR verb — learn this pattern and conjugate hundreds of other -AR verbs!"},
+      {spanish:"comer → como / comes",english:"to eat → I eat / you eat",pronunciation:"ko-MER / KO-mo / KO-mes",example:"Como arroz y habichuelas todos los días.",tip:"A regular -ER verb. 'Como' also means 'like' — context tells you which!"},
+      {spanish:"gustar → me gusta / te gusta",english:"to like → I like / you like",pronunciation:"goos-TAR / meh GOOS-ta / teh GOOS-ta",example:"Me gusta el arroz. ¿Te gusta la música?",tip:"'Gustar' works backwards! Literally: 'Rice is pleasing to me.' The liked thing is the subject."},
+      {spanish:"saber → sé / sabes",english:"to know (facts) → I know / you know",pronunciation:"sa-BER / seh / SA-bes",example:"Sé un poco de español. ¿Sabes hablar español?",tip:"'Saber' = know facts/how to. 'Conocer' = know a person/place. Important distinction!"},
+      {spanish:"venir → vengo / vienes",english:"to come → I come / you come",pronunciation:"beh-NEER / BEN-go / BYEH-nes",example:"Vengo a la fiesta. ¿Vienes tú también?",tip:"'Vengo' has an irregular 'go' ending — also in: tengo, salgo, traigo, digo."},
+      {spanish:"llamarse → me llamo / te llamas",english:"to be called → my name is / your name is",pronunciation:"ya-MAR-seh / meh YA-mo / teh YA-mas",example:"Me llamo Carlos. ¿Cómo te llamas?",tip:"A reflexive verb — 'me llamo' means 'I call myself.'"},
+    ],
+    prTip:"'Voy a + verb' is how Puerto Ricans talk about the near future. 'Voy a llamar a mami' (I'm going to call mom). 'Voy a comer' (I'm going to eat). Master 'voy a' and you can express any future plan instantly.",
+    quiz:[
+      {type:"mc",question:"How do you say 'I want'?",answer:"quiero",hint:"From the verb querer",options:["quiero","puedo","tengo","voy"]},
+      {type:"type",question:"How do you say 'I can'?",answer:"puedo",hint:"From the verb poder"},
+      {type:"mc",question:"How do you say 'I go'?",answer:"voy",hint:"From the verb ir",options:["vengo","voy","vamos","vas"]},
+      {type:"mc",question:"How do you say 'I like' (before a noun)?",answer:"me gusta",hint:"Works 'backwards' — the thing is the subject",options:["yo gusto","me gusta","me gusto","gusto"]},
+      {type:"type",question:"How do you say 'My name is ___'?",answer:"me llamo",hint:"From llamarse — 'to call oneself'"},
+      {type:"mc",question:"'¿Sabes hablar español?' means:",answer:"do you know how to speak spanish?",hint:"Saber = to know how",options:["do you speak spanish?","do you want to speak spanish?","do you know how to speak spanish?","can you speak spanish?"]},
+      {type:"type",question:"How do you say 'I come / I'm coming'?",answer:"vengo",hint:"From venir — irregular 'go' ending"},
+      {type:"fill",question:"___ arroz todos los días. (I eat rice every day.)",answer:"como",hint:"From the verb comer — I eat",options:["comes","coma","como","comer"]},
+    ]
+  },
+  {
+    id:12,unit:4,unitName:"Grammar Essentials",unitEmoji:"📚",
+    name:"Preguntas",subtitle:"Question Words",emoji:"❓",color:"#2EC4B6",
+    grammarNote:{title:"Spanish Question Words",body:"All Spanish question words carry a written accent mark when used as questions — this distinguishes them from the same words in statements. Example: '¿Qué quieres?' (What do you want?) vs. 'Lo que quieres' (What you want). Spanish also uses an upside-down ¿ at the START of a question — a helpful visual cue for readers."},
+    intro:"Questions are how conversations begin and deepen. Every question word in Spanish opens a door — to information, to connection, to understanding. Master these eight words and you'll be able to engage in real dialogue from your very first conversation.",
+    words:[
+      {spanish:"¿Qué?",english:"What?",pronunciation:"keh",example:"¿Qué quieres comer? ¿Qué hora es?",tip:"The most versatile question word. '¿Qué es esto?' (What is this?) works in any situation."},
+      {spanish:"¿Quién? / ¿Quiénes?",english:"Who? / Who (plural)?",pronunciation:"KYEN / KYEH-nes",example:"¿Quién es esa persona? ¿Quiénes vienen a la fiesta?",tip:"Use 'quiénes' for multiple people."},
+      {spanish:"¿Dónde?",english:"Where?",pronunciation:"DON-deh",example:"¿Dónde vives? ¿Dónde está el baño?",tip:"'¿De dónde eres?' (Where are you from?) — one of the first questions you'll be asked!"},
+      {spanish:"¿Cuándo?",english:"When?",pronunciation:"KWAN-do",example:"¿Cuándo es la fiesta? ¿Cuándo llegaste?",tip:"Essential for making plans and asking about events."},
+      {spanish:"¿Por qué?",english:"Why?",pronunciation:"por KEH",example:"¿Por qué no viniste? ¿Por qué aprendes español?",tip:"'Porque' (one word, no accent) = Because. '¿Por qué?' = Why? Don't mix them up!"},
+      {spanish:"¿Cómo?",english:"How?",pronunciation:"KO-mo",example:"¿Cómo estás? ¿Cómo se hace el pernil?",tip:"'¿Cómo?' alone can also mean 'Pardon me?' — a polite way to ask for repetition."},
+      {spanish:"¿Cuánto? / ¿Cuántos?",english:"How much? / How many?",pronunciation:"KWAN-to / KWAN-tos",example:"¿Cuánto cuesta? ¿Cuántos años tienes?",tip:"'Cuánto' for amounts (price, time). 'Cuántos/cuántas' for countable things."},
+      {spanish:"¿Cuál? / ¿Cuáles?",english:"Which? / Which ones?",pronunciation:"KWAL / KWA-les",example:"¿Cuál es tu plato favorito? ¿Cuáles quieres?",tip:"'¿Cuál es tu nombre?' is more natural than '¿Qué es tu nombre?' for asking someone's name."},
+    ],
+    prTip:"One of the first questions Puerto Rican relatives will ask: '¿De dónde eres?' Have your answer ready: 'Soy de ___, pero mis raíces son de Puerto Rico.' Saying 'mis raíces' (my roots) will mean everything to them.",
+    quiz:[
+      {type:"mc",question:"How do you say 'What?'",answer:"qué",hint:"Very short, one syllable",options:["qué","quién","cuál","cómo"]},
+      {type:"type",question:"How do you say 'Where?'",answer:"dónde",hint:"Two syllables, starts with D"},
+      {type:"mc",question:"How do you say 'Who?'",answer:"quién",hint:"One syllable, starts with Q",options:["qué","cuál","quién","cómo"]},
+      {type:"mc",question:"How do you say 'Why?'",answer:"por qué",hint:"Two words — 'for' + 'what'",options:["cómo","por qué","para qué","cuándo"]},
+      {type:"type",question:"How do you say 'When?'",answer:"cuándo",hint:"Two syllables, starts with C"},
+      {type:"mc",question:"'¿Cuánto cuesta?' means:",answer:"how much does it cost?",hint:"Shopping and bargaining essential",options:["how many are there?","how much does it cost?","what is the price?","how old is it?"]},
+      {type:"type",question:"How do you say 'Which?'",answer:"cuál",hint:"One syllable, starts with C"},
+      {type:"mc",question:"'¿De dónde eres?' means:",answer:"where are you from?",hint:"One of the first questions you'll be asked",options:["where do you live?","where are you going?","where are you from?","where were you born?"]},
+    ]
+  },
+  {
+    id:13,unit:5,unitName:"Real Life",unitEmoji:"🌍",
+    name:"Salud",subtitle:"Health & Body",emoji:"🏥",color:"#EF233C",
+    grammarNote:{title:"Doler — To Hurt (Like Gustar)",body:"'Doler' works like 'gustar' — backwards from English. 'Me duele la cabeza' literally means 'The head pains me.' Me duele = something (singular) hurts me. Me duelen = things (plural) hurt me. 'Me duele el estómago.' (My stomach hurts.) 'Me duelen los pies.' (My feet hurt.) The subject is the thing that hurts!"},
+    intro:"Health vocabulary is critically important — for your own emergencies, for checking on elderly relatives, and for understanding medical conversations. Knowing how to say where it hurts can genuinely make a difference.",
+    words:[
+      {spanish:"Me duele la cabeza",english:"My head hurts",pronunciation:"meh DWEH-leh la ka-BEH-sa",example:"Mami, me duele la cabeza. ¿Tienes pastillas?",tip:"Replace 'la cabeza' with any body part: el estómago, la espalda, el pecho, los pies."},
+      {spanish:"Me duele el estómago",english:"My stomach hurts",pronunciation:"meh DWEH-leh el es-TO-ma-go",example:"Me duele el estómago. No puedo comer.",tip:"Very useful after a big Puerto Rican family meal!"},
+      {spanish:"la cabeza / el cuerpo",english:"the head / the body",pronunciation:"la ka-BEH-sa / el KWER-po",example:"Me duele todo el cuerpo. — My whole body hurts.",tip:"Key body parts: el brazo (arm), la pierna (leg), el pecho (chest), la espalda (back), los pies (feet)."},
+      {spanish:"el corazón",english:"the heart",pronunciation:"el ko-ra-SON",example:"Mi corazón es tuyo, familia. — My heart is yours, family.",tip:"Used both medically and poetically in Puerto Rican expressions of love."},
+      {spanish:"Estoy enfermo / enferma",english:"I am sick (m/f)",pronunciation:"es-TOY en-FER-mo",example:"Estoy enferma. No puedo ir a trabajar hoy.",tip:"ESTAR (not SER) because being sick is temporary."},
+      {spanish:"Necesito un médico",english:"I need a doctor",pronunciation:"neh-seh-SEE-to un MEH-dee-ko",example:"Necesito un médico, por favor. Es urgente.",tip:"In emergencies: '¡Llame a una ambulancia!' (Call an ambulance!)"},
+      {spanish:"¿Cómo te sientes hoy?",english:"How do you feel today?",pronunciation:"KO-mo teh SYEN-tes oy",example:"Abuela, ¿cómo te sientes hoy? ¿Mejor?",tip:"Asking this of elderly relatives shows deep care — a beautiful habit to develop."},
+      {spanish:"Cuídate mucho",english:"Take good care of yourself",pronunciation:"KWEE-da-teh MOO-cho",example:"Cuídate mucho. Te quiero. — Take good care of yourself. I love you.",tip:"One of the most loving farewells in Puerto Rican culture — carries warmth and genuine concern."},
+      {spanish:"¿Necesitas algo?",english:"Do you need anything?",pronunciation:"neh-seh-SEE-tas AL-go",example:"Abuela, ¿necesitas algo? Puedo ir a la farmacia.",tip:"Offering help before being asked shows love — anticipating needs is a deeply Puerto Rican value."},
+      {spanish:"Me siento mejor",english:"I feel better",pronunciation:"meh SYEN-to meh-HOR",example:"Gracias por preguntar. Me siento mejor hoy.",tip:"'Mejor' = better. 'Peor' = worse. 'Igual' = the same."},
+    ],
+    prTip:"'Cuídate' — take care of yourself — is how Puerto Rican families say goodbye on the phone and in person. It's not a throwaway phrase. It carries real weight: 'I love you, I'm thinking of you, please be safe.'",
+    quiz:[
+      {type:"mc",question:"How do you say 'My head hurts'?",answer:"me duele la cabeza",hint:"Starts with 'me duele'",options:["tengo dolor de cabeza","me duele la cabeza","mi cabeza duele","la cabeza me duele"]},
+      {type:"type",question:"How do you say 'I am sick' (male)?",answer:"estoy enfermo",hint:"Use ESTAR — being sick is temporary"},
+      {type:"mc",question:"How do you say 'I need a doctor'?",answer:"necesito un médico",hint:"Three words, starts with N",options:["quiero un doctor","necesito un médico","busco un médico","llame un médico"]},
+      {type:"type",question:"How do you say 'Take good care of yourself'?",answer:"cuídate mucho",hint:"Two words — a loving farewell"},
+      {type:"mc",question:"How do you say 'I feel better'?",answer:"me siento mejor",hint:"Three words, starts with M",options:["estoy mejor","me siento bien","me siento mejor","ya estoy bien"]},
+      {type:"mc",question:"'¿Necesitas algo?' means:",answer:"do you need anything?",hint:"An offer of help",options:["do you have anything?","do you want anything?","do you need anything?","is there anything?"]},
+      {type:"type",question:"How do you say 'the heart'?",answer:"el corazón",hint:"Two words — 'the' + heart"},
+      {type:"mc",question:"How do you say 'How do you feel today?'",answer:"cómo te sientes hoy",hint:"Four words, starts with C",options:["cómo estás hoy","cómo te sientes hoy","cómo te va","qué tal hoy"]},
+    ]
+  },
+  {
+    id:14,unit:5,unitName:"Real Life",unitEmoji:"🌍",
+    name:"El Trabajo",subtitle:"Work & Daily Routine",emoji:"💼",color:"#457B9D",
+    grammarNote:{title:"Reflexive Verbs — Daily Routines",body:"Many daily routine verbs are reflexive — they show you doing something to yourself. They use reflexive pronouns: me (myself), te (yourself), se (himself/herself). Examples: 'Me despierto' (I wake up). 'Me llamo' (My name is — I call myself). 'Me ducho' (I shower). These are very common in daily conversation!"},
+    intro:"Daily life and work come up in every family conversation — relatives want to know how you're doing, what you're working on, how your days look. These phrases help you share your life and ask about theirs.",
+    words:[
+      {spanish:"¿En qué trabajas?",english:"What do you do for work?",pronunciation:"en keh tra-BA-has",example:"¿En qué trabajas? — Trabajo en una escuela.",tip:"A standard getting-to-know-you question. Have your answer ready!"},
+      {spanish:"Trabajo en / de...",english:"I work in / as...",pronunciation:"tra-BA-ho en / deh",example:"Trabajo de enfermera. — I work as a nurse.",tip:"Use 'en' for location ('trabajo en un hospital') and 'de' for role ('trabajo de médico')."},
+      {spanish:"Soy estudiante / Estudio...",english:"I am a student / I study...",pronunciation:"soy es-too-DYAN-teh",example:"Soy estudiante. Estudio ingeniería.",tip:"SER for being a student (identity). 'Estudio' to describe what you study."},
+      {spanish:"Me levanto / Me acuesto",english:"I wake up / I go to bed",pronunciation:"meh leh-BAN-to / meh ah-KWES-to",example:"Me levanto a las seis de la mañana.",tip:"Reflexive verbs — the 'me' shows you're doing it to yourself."},
+      {spanish:"Todos los días / A veces",english:"Every day / Sometimes",pronunciation:"TO-dos los DEE-as / a BEH-ses",example:"Todos los días camino al trabajo. A veces tomo el tren.",tip:"Frequency: siempre (always), nunca (never), a veces (sometimes), todos los días (every day)."},
+      {spanish:"Estoy muy ocupado/a",english:"I'm very busy",pronunciation:"es-TOY mwee o-ku-PA-do",example:"Esta semana estoy muy ocupada. — This week I'm very busy.",tip:"Use ESTAR — being busy is temporary. 'Soy ocupado' would be strange."},
+      {spanish:"El fin de semana",english:"The weekend",pronunciation:"el feen deh seh-MA-na",example:"¿Qué haces el fin de semana? — What do you do on the weekend?",tip:"In Puerto Rican culture, the weekend is family time above everything else."},
+      {spanish:"Tengo que... / Necesito...",english:"I have to... / I need to...",pronunciation:"TEN-go keh / neh-seh-SEE-to",example:"Tengo que trabajar mañana. Necesito dormir.",tip:"'Tengo que + infinitive' = I have to do something. One of the most useful sentence structures."},
+      {spanish:"¿Cómo va el trabajo?",english:"How's work going?",pronunciation:"KO-mo ba el tra-BA-ho",example:"¿Cómo va el trabajo, primo?",tip:"A natural, caring question between family members — shows interest in someone's daily life."},
+      {spanish:"¡Ya terminé!",english:"I'm done! / I finished!",pronunciation:"ya ter-mee-NEH",example:"¡Ya terminé el trabajo! ¡Ahora podemos comer!",tip:"'Ya' is one of the most versatile Spanish words — 'already,' 'now,' 'right away' depending on context."},
+    ],
+    prTip:"Puerto Rican culture holds a deep work ethic — but equally strong is the belief that work should never come before family. If a relative asks '¿Tienes tiempo para la familia?' (Do you have time for family?), they're not just making conversation — they're checking your priorities.",
+    quiz:[
+      {type:"mc",question:"How do you say 'What do you do for work?'",answer:"en qué trabajas",hint:"Three words, starts with 'en'",options:["qué trabajas","en qué trabajas","qué haces","dónde trabajas"]},
+      {type:"type",question:"How do you say 'I work in...'",answer:"trabajo en",hint:"Two words, starts with T"},
+      {type:"mc",question:"How do you say 'every day'?",answer:"todos los días",hint:"Three words, starts with T",options:["cada día","todos los días","siempre","a diario"]},
+      {type:"type",question:"How do you say 'I'm very busy'?",answer:"estoy muy ocupado",hint:"Three words, starts with E"},
+      {type:"mc",question:"How do you say 'I have to...'?",answer:"tengo que",hint:"Two words — 'I have' + 'that'",options:["necesito","debo","tengo que","hay que"]},
+      {type:"mc",question:"'¿Cómo va el trabajo?' means:",answer:"how's work going?",hint:"A casual check-in question",options:["where do you work?","how's work going?","do you like your job?","how much do you earn?"]},
+      {type:"type",question:"How do you say 'I'm done!'?",answer:"ya terminé",hint:"Two words, starts with Y"},
+      {type:"mc",question:"'El fin de semana' means:",answer:"the weekend",hint:"Literally 'the end of the week'",options:["the end of the month","the weekend","free time","vacation"]},
+    ]
+  },
+  {
+    id:15,unit:6,unitName:"Advanced Conversation",unitEmoji:"🚀",
+    name:"El Pasado",subtitle:"Talking About the Past",emoji:"⏳",color:"#6A0572",
+    grammarNote:{title:"Preterite Tense — Simple Past",body:"-AR verbs: yo -é, tú -aste, él -ó (hablé, hablaste, habló).\n-ER/-IR verbs: yo -í, tú -iste, él -ió (comí, comiste, comió).\n\nKey irregulars:\n• ir/ser → fui, fuiste, fue (I went/was)\n• tener → tuve, tuviste, tuvo\n• estar → estuve, estuviste, estuvo\n\nTime markers: ayer (yesterday), la semana pasada (last week), el año pasado (last year), hace ___ años (___years ago)."},
+    intro:"Talking about the past unlocks storytelling, sharing memories, and discussing family history — including your own roots. Once you can talk about what happened, you can truly connect across generations.",
+    words:[
+      {spanish:"Fui a / Fuiste a",english:"I went to / You went to",pronunciation:"fwee ah / FWEES-teh ah",example:"Fui a Puerto Rico el año pasado. — I went to Puerto Rico last year.",tip:"'Fui' is from IR (to go) — irregular. It also serves as past tense of SER (I was)!"},
+      {spanish:"Comí / Comiste",english:"I ate / You ate",pronunciation:"ko-MEE / ko-MEES-teh",example:"Comí el mejor pernil de mi vida. — I ate the best pernil of my life.",tip:"-ER verb in preterite: -í for yo, -iste for tú. Regular pattern!"},
+      {spanish:"Hablé / Hablaste",english:"I spoke / You spoke",pronunciation:"ah-BLEH / ah-BLAS-teh",example:"Hablé con abuela por una hora.",tip:"-AR verb in preterite: -é for yo, -aste for tú. Learn this for hundreds of verbs!"},
+      {spanish:"el año pasado",english:"last year",pronunciation:"el A-nyo pa-SA-do",example:"El año pasado visité Puerto Rico. — Last year I visited Puerto Rico.",tip:"Time phrases: ayer (yesterday), la semana pasada (last week), el mes pasado (last month)."},
+      {spanish:"Cuando era niño/a",english:"When I was a child",pronunciation:"KWAN-do EH-ra NEE-nyo",example:"Cuando era niño, hablaba español con mis abuelos.",tip:"Uses the imperfect tense (era, hablaba) for ongoing past states — used for childhood memories."},
+      {spanish:"Recuerdo que...",english:"I remember that...",pronunciation:"reh-KWER-do keh",example:"Recuerdo que abuela siempre cocinaba arroz.",tip:"A beautiful phrase for sharing family memories. '¿Recuerdas cuando...?' starts great conversations."},
+      {spanish:"Me contaron que...",english:"They told me that...",pronunciation:"meh kon-TA-ron keh",example:"Me contaron que mi bisabuelo era de Ponce.",tip:"Great for talking about family history passed down through stories."},
+      {spanish:"Fue increíble",english:"It was incredible",pronunciation:"fweh in-kreh-EE-bleh",example:"La fiesta fue increíble. Nunca lo voy a olvidar.",tip:"'Fue' = it was (preterite of SER/IR). 'Era' = it was (imperfect — ongoing state)."},
+    ],
+    prTip:"Asking Puerto Rican elders about their past unlocks treasures. '¿Me puedes contar sobre tu vida en Puerto Rico?' (Can you tell me about your life in Puerto Rico?) This question, asked in Spanish, will open conversations that could last hours and change your understanding of where you come from.",
+    quiz:[
+      {type:"mc",question:"How do you say 'I went to'?",answer:"fui a",hint:"From the verb IR — irregular past",options:["voy a","fui a","fui de","iba a"]},
+      {type:"type",question:"How do you say 'I spoke'?",answer:"hablé",hint:"-AR verb past tense — yo form"},
+      {type:"mc",question:"How do you say 'last year'?",answer:"el año pasado",hint:"Three words — 'the year passed'",options:["el año próximo","el año pasado","el año anterior","hace un año"]},
+      {type:"type",question:"How do you say 'I remember that...'?",answer:"recuerdo que",hint:"Two words, starts with R"},
+      {type:"mc",question:"'Fue increíble' means:",answer:"it was incredible",hint:"'Fue' is past tense of ser/ir",options:["it is incredible","it was incredible","it will be incredible","it seems incredible"]},
+      {type:"mc",question:"How do you say 'When I was a child'?",answer:"cuando era niño",hint:"Four words, starts with C",options:["cuando fui niño","de niño era","cuando era niño","en mi infancia"]},
+      {type:"type",question:"How do you say 'I ate'?",answer:"comí",hint:"-ER verb past tense, yo form"},
+      {type:"mc",question:"'Me contaron que...' means:",answer:"they told me that...",hint:"How family stories are shared",options:["i told them that...","they told me that...","i heard that...","they say that..."]},
+    ]
+  },
+  {
+    id:16,unit:6,unitName:"Advanced Conversation",unitEmoji:"🚀",
+    name:"El Futuro",subtitle:"Talking About the Future",emoji:"🔭",color:"#3A0CA3",
+    grammarNote:{title:"Two Ways to Talk About the Future",body:"1) 'Voy a + infinitive' (near future / everyday speech) — 'Voy a comer' (I'm going to eat). This is BY FAR the most common in Puerto Rican everyday speech.\n\n2) Simple future tense — add endings to the infinitive: -é, -ás, -á, -emos, -án. 'Comeré' (I will eat). 'Hablarás' (You will speak). More formal/literary but important to recognize."},
+    intro:"Talking about the future — plans, hopes, dreams — is how you share who you're becoming. These phrases help you make plans with family, discuss your goals, and express hopes for your growing relationship with Spanish.",
+    words:[
+      {spanish:"Voy a aprender español",english:"I am going to learn Spanish",pronunciation:"boy ah ah-pren-DER es-pa-NYOL",example:"Voy a aprender español para hablar con mi familia.",tip:"'Voy a + infinitive' = going to do something. Most natural way to express future in Puerto Rican Spanish."},
+      {spanish:"Voy a visitar Puerto Rico",english:"I'm going to visit Puerto Rico",pronunciation:"boy ah bee-see-TAR PWER-to REE-ko",example:"Algún día voy a visitar Puerto Rico.",tip:"'Algún día' (someday) is a phrase full of hope and longing — very Puerto Rican in spirit."},
+      {spanish:"Quiero + infinitive",english:"I want to + verb",pronunciation:"KYEH-ro",example:"Quiero conocer a toda mi familia. — I want to meet all of my family.",tip:"'Quiero + verb' expresses wishes. 'Quisiera' is the polite/softer version."},
+      {spanish:"Espero que...",english:"I hope that...",pronunciation:"es-PEH-ro keh",example:"Espero que podamos reunirnos pronto. — I hope we can get together soon.",tip:"'Espero verte pronto' (I hope to see you soon) — no 'que' needed when same subject."},
+      {spanish:"Algún día...",english:"Someday...",pronunciation:"al-GOON DEE-ah",example:"Algún día voy a hablar español perfectamente.",tip:"A phrase full of optimism — common among Puerto Rican families who dream of returning to the island."},
+      {spanish:"El próximo + time",english:"Next + (week/month/year)",pronunciation:"el PROK-see-mo",example:"El próximo año voy a Puerto Rico.",tip:"El próximo mes (next month), la próxima semana (next week — feminine agreement with semana)."},
+      {spanish:"¡Vamos a...!",english:"Let's...! / We're going to...!",pronunciation:"BA-mos ah",example:"¡Vamos a comer! ¡Vamos a la playa!",tip:"'¡Vamos!' alone = let's go! One of the most energetic expressions in Spanish."},
+      {spanish:"Nunca voy a olvidar",english:"I will never forget",pronunciation:"NOON-ka boy ah ol-bee-DAR",example:"Nunca voy a olvidar esta conversación contigo.",tip:"'Nunca' = never. Powerful for expressing what matters deeply to you."},
+    ],
+    prTip:"One of the most meaningful things you can say to Puerto Rican family: 'Algún día voy a visitar la isla y conocer de dónde venimos.' (Someday I'm going to visit the island and learn where we come from.) This statement — that you want to know your roots — will deeply move anyone who left the island, or whose parents did.",
+    quiz:[
+      {type:"type",question:"How do you say 'I am going to learn Spanish'?",answer:"voy a aprender español",hint:"Four words, starts with V"},
+      {type:"mc",question:"How do you say 'I hope that...'?",answer:"espero que",hint:"Two words, starts with E",options:["ojalá","espero que","quiero que","deseo que"]},
+      {type:"type",question:"How do you say 'someday'?",answer:"algún día",hint:"Two words, starts with A"},
+      {type:"mc",question:"How do you say 'Let's go!' / 'Let's eat!' etc.",answer:"vamos a",hint:"Two words — 'we go to'",options:["vamos a","voy a","vas a","van a"]},
+      {type:"type",question:"How do you say 'I will never forget'?",answer:"nunca voy a olvidar",hint:"Four words, starts with N"},
+      {type:"mc",question:"'El próximo año' means:",answer:"next year",hint:"Looking ahead on the calendar",options:["last year","this year","next year","every year"]},
+      {type:"mc",question:"How do you say 'I want to meet my family'?",answer:"quiero conocer a mi familia",hint:"Five words, starts with Q",options:["voy a ver mi familia","quiero conocer a mi familia","quiero ver a mi familia","espero conocer mi familia"]},
+      {type:"type",question:"How do you say '¡Vamos!' in English?",answer:"let's go",hint:"An energetic exclamation"},
+    ]
+  },
+  {
+    id:17,unit:7,unitName:"Puerto Rican Identity",unitEmoji:"🇵🇷",
+    name:"La Cultura",subtitle:"Culture & Slang",emoji:"🎵",color:"#CE1126",
+    grammarNote:{title:"What Makes Puerto Rican Spanish Unique",body:"PR Spanish has its own personality:\n\n1) R's can sound like L's — 'Puerto' → 'Puelto' in fast speech\n2) Final S's often dropped — 'estás' → 'está'' in casual speech\n3) Double R is strongly rolled\n4) Taíno vocabulary survives: 'huracán' (hurricane), 'hamaca' (hammock), 'barbacoa' (barbecue), 'coquí' (tree frog) — all from the indigenous Taíno language of Borikén\n5) Unique slang found nowhere else in Spanish"},
+    intro:"This isn't just about language anymore — this is about identity. The words and expressions in this lesson are uniquely Puerto Rican. They're what makes Boricua Spanish feel like home. Learn these and you're not just speaking Spanish — you're speaking YOUR Spanish.",
+    words:[
+      {spanish:"¡Wepa!",english:"Awesome! / Yay! / Let's go!",pronunciation:"WEH-pa",example:"¡Wepa! ¡Lo lograste! ¡Ya hablas español!",tip:"The quintessential Puerto Rican expression of excitement, approval, and joy. Use it freely!"},
+      {spanish:"¿Qué lo que?",english:"What's up? (PR slang)",pronunciation:"keh lo keh",example:"Primo, ¿qué lo que? ¿Cómo estás?",tip:"Standard Spanish would be '¿Qué pasa?' but '¿Qué lo que?' is pure Puerto Rican."},
+      {spanish:"Boricua",english:"Puerto Rican (from Borikén)",pronunciation:"bo-REE-kwa",example:"Soy Boricua, nací en Nueva York pero mi corazón es de la isla.",tip:"Comes from Borikén — the Taíno name for Puerto Rico. Using this shows deep cultural knowledge."},
+      {spanish:"La Isla del Encanto",english:"The Island of Enchantment",pronunciation:"la EES-la del en-KAN-to",example:"Un día voy a ver La Isla del Encanto con mis propios ojos.",tip:"Puerto Rico's official nickname. Say it with feeling — it will move family members who miss the island."},
+      {spanish:"El orgullo / Con orgullo",english:"Pride / With pride",pronunciation:"el or-GU-yo / kon or-GU-yo",example:"Llevo mis raíces puertorriqueñas con orgullo.",tip:"Pride in culture and heritage is CORE to Puerto Rican identity."},
+      {spanish:"Las raíces",english:"The roots",pronunciation:"las ra-EE-ses",example:"Nunca olvides tus raíces, aunque estés lejos de la isla.",tip:"The concept of roots — where you come from — is sacred in Puerto Rican culture."},
+      {spanish:"El coquí",english:"The coquí frog (PR symbol)",pronunciation:"el ko-KEE",example:"El coquí es el símbolo del orgullo puertorriqueño.",tip:"The tiny tree frog that sings 'ko-KEE' at night. Hearing it means you're home. Many Puerto Ricans abroad say its sound reminds them of the island."},
+      {spanish:"Pa'lante",english:"Forward / Keep going! (PR slang)",pronunciation:"pa-LAN-teh",example:"No importa los obstáculos — ¡pa'lante siempre!",tip:"Short for 'para adelante' (forward). A rallying cry of Puerto Rican resilience. Tattooed, painted on murals, said in hardship. One of the most powerful words in Puerto Rican culture."},
+      {spanish:"Tengo sangre Boricua",english:"I have Puerto Rican blood",pronunciation:"TEN-go SAN-greh bo-REE-kwa",example:"Aunque crecí en los Estados Unidos, tengo sangre Boricua en mis venas.",tip:"A powerful identity statement. 'Sangre' (blood) and 'venas' (veins) used metaphorically for heritage."},
+      {spanish:"¡Así mismo!",english:"That's exactly it! / Exactly right!",pronunciation:"ah-SEE MEES-mo",example:"¡Así mismo! ¡Ya lo tienes! — That's exactly it! You've got it!",tip:"Your family will say this when you get your Spanish right — and it'll feel incredible."},
+    ],
+    prTip:"Learning Spanish as a Puerto Rican descendant isn't just language acquisition — it's an act of reclaiming. When you say '¡Wepa!' and '¿Qué lo que?' and 'Soy Boricua con orgullo' — you are completing a circle your grandparents started. That matters. ¡Pa'lante!",
+    quiz:[
+      {type:"mc",question:"What does '¡Wepa!' express?",answer:"excitement or joy",hint:"Puerto Rico's signature exclamation",options:["anger","sadness","excitement or joy","confusion"]},
+      {type:"type",question:"How do you say 'I am Puerto Rican' using the Taíno term?",answer:"soy boricua",hint:"Uses the indigenous name for Puerto Ricans"},
+      {type:"mc",question:"How do you say 'pride'?",answer:"el orgullo",hint:"Two words — 'the' + pride",options:["el honor","el orgullo","el respeto","el amor"]},
+      {type:"type",question:"How do you say 'the roots'?",answer:"las raíces",hint:"Two words — 'the' + roots (plural)"},
+      {type:"mc",question:"'Pa'lante' means:",answer:"forward / keep going",hint:"A Puerto Rican rallying cry",options:["stop","look back","forward / keep going","be careful"]},
+      {type:"mc",question:"'¿Qué lo que?' means:",answer:"what's up?",hint:"Puerto Rican street greeting",options:["what happened?","what's up?","what did you say?","what do you want?"]},
+      {type:"mc",question:"'La Isla del Encanto' refers to:",answer:"puerto rico",hint:"Puerto Rico's famous nickname",options:["cuba","santo domingo","puerto rico","the caribbean"]},
+      {type:"type",question:"How do you say 'That's exactly it!'?",answer:"así mismo",hint:"Two words — encouragement phrase"},
+    ]
+  },
+  {
+    id:18,unit:7,unitName:"Puerto Rican Identity",unitEmoji:"🇵🇷",
+    name:"Conversación Final",subtitle:"Putting It All Together",emoji:"🎓",color:"#0033A0",
+    grammarNote:{title:"Conversation Survival Strategies",body:"Real conversation isn't about perfection — it's about connection. Key strategies:\n\n1) Slow it down: 'Habla más despacio, por favor.'\n2) Ask for repeats: '¿Puedes repetir?'\n3) Confirm understanding: '¿Entendí bien?' (Did I understand correctly?)\n4) Ask how to say things: '¿Cómo se dice ___?'\n5) Acknowledge your journey: 'Estoy aprendiendo.'\n\nNative speakers deeply respect the effort. Keep going — always."},
+    intro:"You've come so far. This final lesson is about putting everything together into real, flowing conversation. These are the phrases that bridge gaps, show confidence, and let you navigate Spanish even when you don't know every word.",
+    words:[
+      {spanish:"¿Cómo se dice ___ en español?",english:"How do you say ___ in Spanish?",pronunciation:"KO-mo seh DEE-seh en es-pa-NYOL",example:"¿Cómo se dice 'neighborhood' en español? — Barrio.",tip:"Your best friend as a learner. Use it constantly — people love to teach."},
+      {spanish:"¿Qué significa ___?",english:"What does ___ mean?",pronunciation:"keh see-NEE-fee-ka",example:"¿Qué significa 'coquí'? — What does 'coquí' mean?",tip:"Use when you hear a word you don't know. Embrace not knowing!"},
+      {spanish:"Estoy aprendiendo — ten paciencia",english:"I'm learning — have patience",pronunciation:"es-TOY ah-pren-DYEN-do — ten pa-SYEN-sya",example:"Estoy aprendiendo. Por favor, ten paciencia conmigo.",tip:"Vulnerability is strength here. Saying this makes people want to help you."},
+      {spanish:"Me alegra mucho hablar contigo",english:"It makes me very happy to talk with you",pronunciation:"meh ah-LEH-gra MOO-cho ah-BLAR kon-TEE-go",example:"Me alegra mucho hablar contigo en español, abuela.",tip:"One of the most powerful sentences in this entire course. Say it and mean it."},
+      {spanish:"Gracias por tu paciencia",english:"Thank you for your patience",pronunciation:"GRA-syas por too pa-SYEN-sya",example:"Gracias por tu paciencia mientras aprendo.",tip:"Acknowledging someone's patience is humble and gracious — the spirit that makes families embrace your journey."},
+      {spanish:"¿Me puedes enseñar más?",english:"Can you teach me more?",pronunciation:"meh PWEH-des en-seh-NYAR mas",example:"Abuela, ¿me puedes enseñar más español?",tip:"Asking family to teach you is a gift to THEM — it gives them purpose and connection."},
+      {spanish:"Quiero ser parte de nuestra cultura",english:"I want to be part of our culture",pronunciation:"KYEH-ro ser PAR-teh deh NWES-tra kool-TOO-ra",example:"Quiero ser parte de nuestra cultura y familia.",tip:"This sentence — said in Spanish to your relatives — may be the most meaningful thing you say on this journey."},
+      {spanish:"¡Lo estoy logrando!",english:"I'm doing it! / I'm making it happen!",pronunciation:"lo es-TOY lo-GRAN-do",example:"¡Lo estoy logrando! ¡Estoy hablando español!",tip:"Because you ARE doing it. 'Lograr' means to achieve, to accomplish. This is your word now."},
+      {spanish:"¡Pa'lante, siempre pa'lante!",english:"Forward, always forward!",pronunciation:"pa-LAN-teh, SYEM-preh pa-LAN-teh",example:"No importa cuánto tardas — ¡pa'lante, siempre pa'lante!",tip:"The motto of your Spanish journey and of Puerto Rican resilience. Carry it with you."},
+      {spanish:"Soy Boricua con orgullo",english:"I am Puerto Rican with pride",pronunciation:"soy bo-REE-kwa kon or-GU-yo",example:"Soy Boricua con orgullo, y hablo español con amor. — I am Puerto Rican with pride, and I speak Spanish with love.",tip:"You started this course knowing zero Spanish. You finish it knowing who you are. ¡Wepa!"},
+    ],
+    prTip:"You started this course knowing zero Spanish. You now have vocabulary, grammar foundations, cultural knowledge, and the heart to connect with your Puerto Rican family in their language. That journey — from 'Hola' to 'Soy Boricua con orgullo' — is yours forever. ¡Pa'lante, siempre pa'lante! 🇵🇷",
+    quiz:[
+      {type:"mc",question:"How do you say 'How do you say ___ in Spanish?'",answer:"cómo se dice en español",hint:"The learner's best friend phrase",options:["qué significa en español","cómo se dice en español","cómo lo digo","cómo es en español"]},
+      {type:"type",question:"How do you say 'What does ___ mean?'",answer:"qué significa",hint:"Two words, starts with Q"},
+      {type:"mc",question:"How do you say 'Thank you for your patience'?",answer:"gracias por tu paciencia",hint:"Four words, starts with G",options:["gracias por todo","gracias por tu paciencia","gracias por ayudarme","muchas gracias"]},
+      {type:"type",question:"How do you say 'Can you teach me more?'",answer:"me puedes enseñar más",hint:"Four words, starts with M"},
+      {type:"mc",question:"'¡Lo estoy logrando!' means:",answer:"i'm doing it!",hint:"A triumphant declaration",options:["i'm trying!","i understand!","i'm doing it!","i'm learning!"]},
+      {type:"type",question:"How do you say 'I want to be part of our culture'?",answer:"quiero ser parte de nuestra cultura",hint:"Six words, starts with Q"},
+      {type:"mc",question:"How do you say 'It makes me very happy to talk with you'?",answer:"me alegra mucho hablar contigo",hint:"Five words, starts with M",options:["estoy feliz de hablar contigo","me alegra mucho hablar contigo","me gusta hablar contigo","qué bueno hablar contigo"]},
+      {type:"type",question:"How do you complete: 'Pa'lante, siempre ___'?",answer:"pa'lante",hint:"Always forward!"},
+    ]
+  },
+];
+
+const UNITS = [
+  {id:1,name:"Foundations",emoji:"🌱",color:"#E8473F"},
+  {id:2,name:"Building Blocks",emoji:"🧱",color:"#FFB703"},
+  {id:3,name:"Real Conversations",emoji:"💬",color:"#E63946"},
+  {id:4,name:"Grammar Essentials",emoji:"📚",color:"#F4A261"},
+  {id:5,name:"Real Life",emoji:"🌍",color:"#EF233C"},
+  {id:6,name:"Advanced Conversation",emoji:"🚀",color:"#6A0572"},
+  {id:7,name:"Puerto Rican Identity",emoji:"🇵🇷",color:"#CE1126"},
+];
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+const norm = s =>
+  (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[¿¡?!.,\-]/g,"").trim();
+
+// ─── SHARED COMPONENTS ───────────────────────────────────────────────────────
+
+function Bar({pct, color, h=6}){
+  return(
+    <div style={{background:"#1e1e1e",borderRadius:99,height:h,overflow:"hidden"}}>
+      <div style={{width:`${Math.min(pct,100)}%`,height:"100%",background:color,borderRadius:99,transition:"width .4s ease"}}/>
+    </div>
+  );
+}
+
+function GrammarCard({note, color}){
+  const [open,setOpen]=useState(false);
+  if(!note)return null;
+  return(
+    <div style={{border:`1.5px solid ${color}55`,borderRadius:14,overflow:"hidden",marginBottom:16}}>
+      <div onClick={()=>setOpen(o=>!o)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",cursor:"pointer",background:`${color}11`}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <span style={{fontSize:16}}>📐</span>
+          <span style={{color:color,fontWeight:700,fontSize:13}}>Grammar Note: {note.title}</span>
+        </div>
+        <span style={{color:color,fontSize:14}}>{open?"▲":"▼"}</span>
+      </div>
+      {open&&(
+        <div style={{padding:"12px 14px",background:"#0d0d0d"}}>
+          <p style={{color:"#bbb",fontSize:13,margin:0,lineHeight:1.8,whiteSpace:"pre-line"}}>{note.body}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function WordCard({word,isActive,onClick}){
+  return(
+    <div onClick={onClick} style={{background:isActive?"#1c1c1c":"#141414",border:`1.5px solid ${isActive?"#3a3a3a":"#1e1e1e"}`,borderRadius:12,padding:"12px 14px",cursor:"pointer",marginBottom:6,transition:"all .15s"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <div>
+          <span style={{color:"#fff",fontWeight:700,fontSize:16}}>{word.spanish}</span>
+          <span style={{color:"#555",fontSize:13,marginLeft:10}}>= {word.english}</span>
+        </div>
+        <span style={{color:"#444",fontSize:12,flexShrink:0}}>{isActive?"▲":"▼"}</span>
+      </div>
+      {isActive&&(
+        <div style={{marginTop:10,borderTop:"1px solid #222",paddingTop:10}}>
+          <div style={{color:"#888",fontSize:12,marginBottom:6}}>🔊 <em style={{color:"#aaa"}}>{word.pronunciation}</em></div>
+          <div style={{color:"#777",fontSize:13,fontStyle:"italic",marginBottom:6}}>"{word.example}"</div>
+          {word.tip&&<div style={{color:"#555",fontSize:12,background:"#0d0d0d",borderRadius:8,padding:"6px 10px"}}>💡 {word.tip}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── ONBOARDING ──────────────────────────────────────────────────────────────
+
+function Onboarding({onStart}){
+  const [page,setPage]=useState(0);
+  const pages=[
+    {
+      emoji:"🇵🇷",
+      title:"¡Bienvenido!",
+      subtitle:"Welcome to your Spanish course",
+      body:"You have Puerto Rican heritage but grew up without Spanish. This course is built specifically for you — to reconnect you with your roots, your family, and your culture through language.",
+    },
+    {
+      emoji:"🗺️",
+      title:"Your Journey",
+      subtitle:"7 units · 18 lessons · 180+ words",
+      body:"You'll move from basic greetings all the way to fluent conversation about Puerto Rican identity and culture. Each lesson teaches, then tests — at your pace, with no pressure.",
+      units:true,
+    },
+    {
+      emoji:"🎮",
+      title:"How It Works",
+      subtitle:"Learn → Study → Quiz",
+      steps:[
+        {icon:"📖",label:"Read the intro and grammar note"},
+        {icon:"🃏",label:"Tap each word card to study it"},
+        {icon:"🎯",label:"Unlock the quiz by exploring half the words"},
+        {icon:"🏆",label:"Answer questions, earn points, build streaks"},
+      ],
+    },
+    {
+      emoji:"❤️",
+      title:"Why This Matters",
+      subtitle:"For you. For your family.",
+      body:"Every word you learn in Spanish is a bridge back to your heritage. Your family's faces when you speak to them in Spanish — that reaction — is what this entire course is building toward.\n\n¡Tú puedes! You can do it.",
+    },
+  ];
+  const pg=pages[page];
+  return(
+    <div style={S.page}>
+      <div style={{...S.card,maxWidth:440,textAlign:"center"}}>
+        <div style={{fontSize:56,marginBottom:12}}>{pg.emoji}</div>
+        <h2 style={{color:"#fff",fontSize:24,fontWeight:900,margin:"0 0 4px"}}>{pg.title}</h2>
+        <p style={{color:"#666",fontSize:13,marginBottom:20}}>{pg.subtitle}</p>
+
+        {pg.body&&<p style={{color:"#aaa",fontSize:14,lineHeight:1.8,textAlign:"left",background:"#0d0d0d",borderRadius:12,padding:"14px 16px",marginBottom:20,whiteSpace:"pre-line"}}>{pg.body}</p>}
+
+        {pg.units&&(
+          <div style={{marginBottom:20}}>
+            {UNITS.map((u,i)=>(
+              <div key={u.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:i<UNITS.length-1?"1px solid #1a1a1a":"none",textAlign:"left"}}>
+                <span style={{fontSize:18,width:28,textAlign:"center"}}>{u.emoji}</span>
+                <div>
+                  <div style={{color:"#fff",fontSize:13,fontWeight:600}}>Unit {u.id}: {u.name}</div>
+                  <div style={{color:"#555",fontSize:11}}>{LEVELS.filter(l=>l.unit===u.id).length} lessons</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {pg.steps&&(
+          <div style={{marginBottom:20,textAlign:"left"}}>
+            {pg.steps.map((s,i)=>(
+              <div key={i} style={{display:"flex",alignItems:"flex-start",gap:12,padding:"10px 0",borderBottom:i<pg.steps.length-1?"1px solid #1a1a1a":"none"}}>
+                <span style={{fontSize:20,flexShrink:0}}>{s.icon}</span>
+                <p style={{color:"#bbb",fontSize:14,margin:0,lineHeight:1.5}}>{s.label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div style={{display:"flex",gap:8}}>
+          {page>0&&<button style={{...S.btn,flex:"0 0 auto",width:"auto",padding:"12px 18px",background:"#1a1a1a",color:"#666",fontSize:13}} onClick={()=>setPage(p=>p-1)}>← Back</button>}
+          <button
+            style={{...S.btn,flex:1,background:page===pages.length-1?"linear-gradient(135deg,#CE1126,#0033A0)":"#2a2a2a",color:page===pages.length-1?"#fff":"#aaa",fontWeight:700}}
+            onClick={()=>page===pages.length-1?onStart():setPage(p=>p+1)}
+          >
+            {page===pages.length-1?"¡Vamos! Start Learning →":`Next (${page+1}/${pages.length})`}
+          </button>
+        </div>
+        <div style={{display:"flex",justifyContent:"center",gap:6,marginTop:16}}>
+          {pages.map((_,i)=>(
+            <div key={i} style={{width:6,height:6,borderRadius:99,background:i===page?"#fff":"#333",transition:"background .2s"}}/>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── HOME / MAP ───────────────────────────────────────────────────────────────
+
+function Home({completed,scores,totalScore,onSelect}){
+  const totalLevels=LEVELS.length;
+  const doneLevels=completed.size;
+  const pct=Math.round((doneLevels/totalLevels)*100);
+
+  return(
+    <div style={S.page}>
+      <div style={{...S.card,maxWidth:500}}>
+        {/* Header */}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
+          <div>
+            <h1 style={{color:"#fff",fontWeight:900,fontSize:22,margin:0}}>🇵🇷 Aprende Español</h1>
+            <p style={{color:"#555",fontSize:12,margin:"2px 0 0"}}>Your Puerto Rican Spanish Course</p>
+          </div>
+          {totalScore>0&&(
+            <div style={{textAlign:"right"}}>
+              <div style={{color:"#FFB703",fontWeight:800,fontSize:20}}>🏆 {totalScore}</div>
+              <div style={{color:"#444",fontSize:11}}>{doneLevels}/{totalLevels} complete</div>
+            </div>
+          )}
+        </div>
+
+        {/* Overall progress */}
+        {doneLevels>0&&(
+          <div style={{marginBottom:20}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
+              <span style={{color:"#666",fontSize:12}}>Overall Progress</span>
+              <span style={{color:"#fff",fontSize:12,fontWeight:700}}>{pct}%</span>
+            </div>
+            <Bar pct={pct} color="linear-gradient(90deg,#CE1126,#0033A0)" h={8}/>
+          </div>
+        )}
+
+        {/* Units */}
+        {UNITS.map(unit=>{
+          const unitLevels=LEVELS.filter(l=>l.unit===unit.id);
+          const unitDone=unitLevels.filter(l=>completed.has(l.id)).length;
+          return(
+            <div key={unit.id} style={{marginBottom:20}}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <span style={{fontSize:16}}>{unit.emoji}</span>
+                  <span style={{color:"#888",fontSize:12,fontWeight:700,textTransform:"uppercase",letterSpacing:1}}>Unit {unit.id}: {unit.name}</span>
+                </div>
+                <span style={{color:"#444",fontSize:11}}>{unitDone}/{unitLevels.length}</span>
+              </div>
+
+              {unitLevels.map((lvl,li)=>{
+                const prevId=lvl.id-1;
+                const unlocked=lvl.id===1||completed.has(prevId);
+                const done=completed.has(lvl.id);
+                return(
+                  <div
+                    key={lvl.id}
+                    onClick={()=>unlocked&&onSelect(lvl.id)}
+                    style={{
+                      display:"flex",alignItems:"center",gap:12,
+                      padding:"11px 13px",borderRadius:12,marginBottom:5,
+                      background:done?"#0a1a0a":unlocked?"#141414":"#0d0d0d",
+                      border:`1.5px solid ${done?lvl.color+"44":unlocked?"#1e1e1e":"#111"}`,
+                      cursor:unlocked?"pointer":"default",
+                      opacity:unlocked?1:0.35,
+                      transition:"all .2s",
+                    }}
+                  >
+                    <div style={{width:38,height:38,borderRadius:10,background:done?lvl.color+"22":"#111",border:`2px solid ${done?lvl.color:"#222"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,flexShrink:0}}>
+                      {done?"✅":unlocked?lvl.emoji:"🔒"}
+                    </div>
+                    <div style={{flex:1,minWidth:0}}>
+                      <div style={{color:done?"#aaa":"#fff",fontWeight:700,fontSize:13}}>{lvl.name}</div>
+                      <div style={{color:"#444",fontSize:11}}>{lvl.subtitle} · {lvl.words.length} words · {lvl.quiz.length} questions</div>
+                    </div>
+                    <div style={{textAlign:"right",flexShrink:0}}>
+                      {done&&scores[lvl.id]&&<div style={{color:lvl.color,fontSize:12,fontWeight:700}}>+{scores[lvl.id]}</div>}
+                      {done&&<div style={{color:"#444",fontSize:10}}>Done ✓</div>}
+                      {unlocked&&!done&&<div style={{color:"#333",fontSize:18}}>›</div>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+
+        {doneLevels===totalLevels&&(
+          <div style={{background:"linear-gradient(135deg,#CE112622,#0033A022)",border:"1.5px solid #CE112644",borderRadius:14,padding:"16px",textAlign:"center",marginTop:8}}>
+            <div style={{fontSize:32,marginBottom:6}}>🎓</div>
+            <div style={{color:"#fff",fontWeight:800,fontSize:16,marginBottom:4}}>¡Curso Completado!</div>
+            <div style={{color:"#888",fontSize:13}}>You've finished all 18 lessons. You ARE speaking Spanish. ¡Pa'lante!</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── LEARN SCREEN ─────────────────────────────────────────────────────────────
+
+function Learn({level,onQuiz,onBack}){
+  const [active,setActive]=useState(null);
+  const [seen,setSeen]=useState(new Set());
+  const need=Math.ceil(level.words.length*0.5);
+  const ready=seen.size>=need;
+
+  const toggle=i=>{
+    setActive(a=>a===i?null:i);
+    setSeen(s=>new Set([...s,i]));
+  };
+
+  return(
+    <div style={S.page}>
+      <div style={S.card}>
+        {/* Nav */}
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
+          <button onClick={onBack} style={{background:"none",border:"none",color:"#555",cursor:"pointer",fontSize:22,padding:0,lineHeight:1,flexShrink:0}}>‹</button>
+          <div style={{width:36,height:36,borderRadius:9,background:level.color+"22",border:`2px solid ${level.color}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,flexShrink:0}}>{level.emoji}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{color:"#fff",fontWeight:800,fontSize:15,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{level.name} — {level.subtitle}</div>
+            <div style={{color:"#444",fontSize:11}}>Unit {level.unit}: {level.unitName} · Lesson {level.id} of {LEVELS.length}</div>
+          </div>
+        </div>
+
+        {/* Progress */}
+        <Bar pct={(seen.size/level.words.length)*100} color={level.color} h={5}/>
+        <div style={{color:"#444",fontSize:11,marginBottom:14,marginTop:4}}>{seen.size}/{level.words.length} words explored</div>
+
+        {/* Intro */}
+        <div style={{background:"#0d0d0d",border:`1px solid ${level.color}22`,borderRadius:12,padding:"12px 14px",marginBottom:14}}>
+          <p style={{color:"#aaa",fontSize:13,margin:0,lineHeight:1.7}}>{level.intro}</p>
+        </div>
+
+        {/* Grammar */}
+        <GrammarCard note={level.grammarNote} color={level.color}/>
+
+        {/* Words */}
+        <div style={{color:"#444",fontSize:11,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>
+          📚 Tap each word to study
+        </div>
+        <div style={{maxHeight:320,overflowY:"auto",paddingRight:2,marginBottom:14}}>
+          {level.words.map((w,i)=>(
+            <WordCard key={i} word={w} isActive={active===i} onClick={()=>toggle(i)}/>
+          ))}
+        </div>
+
+        {/* PR Tip */}
+        <div style={{background:"#0a1a10",border:"1px solid #06D6A033",borderRadius:12,padding:"12px 14px",marginBottom:14}}>
+          <div style={{color:"#06D6A0",fontWeight:700,fontSize:11,marginBottom:4,textTransform:"uppercase",letterSpacing:1}}>🇵🇷 Puerto Rico Cultural Tip</div>
+          <p style={{color:"#888",fontSize:13,margin:0,lineHeight:1.6}}>{level.prTip}</p>
+        </div>
+
+        {/* CTA */}
+        <button
+          onClick={ready?onQuiz:undefined}
+          style={{...S.btn,background:ready?level.color:"#1a1a1a",color:ready?"#000":"#333",cursor:ready?"pointer":"default",fontWeight:700,fontSize:14}}
+        >
+          {ready?`¡Listo! Start Quiz →`:`Explore ${need-seen.size} more word${need-seen.size!==1?"s":""} to unlock quiz`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── QUIZ SCREEN ─────────────────────────────────────────────────────────────
+
+function Quiz({level,onDone}){
+  const [idx,setIdx]=useState(0);
+  const [input,setInput]=useState("");
+  const [selected,setSelected]=useState(null);
+  const [feedback,setFeedback]=useState(null); // null|"correct"|"wrong"
+  const [score,setScore]=useState(0);
+  const [streak,setStreak]=useState(0);
+  const [best,setBest]=useState(0);
+  const [hint,setHint]=useState(false);
+  const [wrong,setWrong]=useState([]);
+  const inputRef=useRef(null);
+
+  const q=level.quiz[idx];
+  const isType=q.type==="type";
+  const isFill=q.type==="fill";
+  const isMC=q.type==="mc";
+
+  useEffect(()=>{
+    if((isType||isFill)&&inputRef.current&&!feedback)inputRef.current.focus();
+  },[idx,feedback]);
+
+  const check=()=>{
+    if(feedback)return;
+    const userAns=isType||isFill?norm(input):norm(selected);
+    if(!userAns)return;
+    const correct=userAns===norm(q.answer);
+    setFeedback(correct?"correct":"wrong");
+    if(correct){
+      const ns=streak+1;
+      setStreak(ns);
+      if(ns>best)setBest(ns);
+      setScore(s=>s+(hint?5:10)+(ns>=3?5:0));
+    }else{
+      setStreak(0);
+      setWrong(w=>[...w,q]);
+    }
+  };
+
+  const next=()=>{
+    if(idx===level.quiz.length-1){
+      onDone({score,bestStreak:best,wrong});
+    }else{
+      setIdx(i=>i+1);
+      setInput("");
+      setSelected(null);
+      setFeedback(null);
+      setHint(false);
+    }
+  };
+
+  const handleKey=e=>{
+    if(e.key==="Enter"){
+      if(feedback)next();
+      else if(isType||isFill)check();
+    }
+  };
+
+  return(
+    <div style={S.page}>
+      <div style={S.card}>
+        {/* Header */}
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <span style={{fontSize:16}}>{level.emoji}</span>
+            <span style={{color:"#fff",fontWeight:700,fontSize:13}}>{level.name}</span>
+            {streak>=3&&<span style={{background:"#ff6b00",color:"#fff",fontSize:10,fontWeight:800,padding:"2px 7px",borderRadius:20}}>🔥{streak}</span>}
+          </div>
+          <span style={{color:"#FFB703",fontWeight:800,fontSize:14}}>🏆 {score}</span>
+        </div>
+
+        <Bar pct={(idx/level.quiz.length)*100} color={level.color} h={5}/>
+        <div style={{color:"#444",fontSize:11,marginBottom:16,marginTop:4}}>Question {idx+1} of {level.quiz.length}</div>
+
+        {/* Question */}
+        <div style={{border:`1.5px solid ${level.color}33`,borderRadius:13,padding:"16px 14px",marginBottom:14,background:"#0a0a0a"}}>
+          {isFill&&<div style={{color:"#555",fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:6}}>Fill in the blank:</div>}
+          {isMC&&<div style={{color:"#555",fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:6}}>Choose the correct answer:</div>}
+          {isType&&<div style={{color:"#555",fontSize:11,textTransform:"uppercase",letterSpacing:1,marginBottom:6}}>Type in Spanish:</div>}
+          <div style={{color:"#fff",fontSize:18,fontWeight:700,lineHeight:1.4}}>{q.question}</div>
+        </div>
+
+        {/* MC Options */}
+        {isMC&&(
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+            {q.options.map((opt,i)=>{
+              const isCorrect=norm(opt)===norm(q.answer);
+              const isSelected=norm(opt)===norm(selected);
+              let bg="#111",border="#222",color="#bbb";
+              if(feedback){
+                if(isCorrect){bg="#051a0a";border="#06D6A0";color="#06D6A0";}
+                else if(isSelected&&!isCorrect){bg="#1a0505";border="#E8473F";color="#E8473F";}
+              }else if(isSelected){bg="#1e1e1e";border="#555";color="#fff";}
+              return(
+                <button key={i} onClick={()=>!feedback&&setSelected(opt)}
+                  style={{background:bg,border:`1.5px solid ${border}`,borderRadius:10,padding:"10px 12px",color,fontSize:13,fontWeight:600,cursor:feedback?"default":"pointer",textAlign:"left",transition:"all .15s",lineHeight:1.3}}>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Type / Fill Input */}
+        {(isType||isFill)&&(
+          <input
+            ref={inputRef}
+            style={{...S.input,borderColor:feedback==="correct"?"#06D6A0":feedback==="wrong"?"#E8473F":"#222",background:feedback==="correct"?"#051a0a":feedback==="wrong"?"#1a0505":"#0a0a0a"}}
+            placeholder={isFill?"Fill in the blank...":"Type your answer in Spanish..."}
+            value={input}
+            onChange={e=>setInput(e.target.value)}
+            onKeyDown={handleKey}
+            disabled={!!feedback}
+          />
+        )}
+
+        {/* Feedback */}
+        {feedback==="correct"&&(
+          <div style={{background:"#051a0a",border:"1px solid #06D6A066",borderRadius:10,padding:"10px 14px",marginBottom:10,display:"flex",alignItems:"center",flexWrap:"wrap",gap:6}}>
+            <span style={{color:"#06D6A0",fontWeight:700,fontSize:14}}>✅ ¡Correcto!</span>
+            <span style={{color:"#aaa",fontSize:13}}>Answer: <strong style={{color:"#fff"}}>{q.answer}</strong></span>
+            {streak>=3&&<span style={{background:"#ff6b00",color:"#fff",fontSize:10,fontWeight:800,padding:"2px 8px",borderRadius:20}}>+5 STREAK BONUS!</span>}
+          </div>
+        )}
+        {feedback==="wrong"&&(
+          <div style={{background:"#1a0505",border:"1px solid #E8473F66",borderRadius:10,padding:"10px 14px",marginBottom:10}}>
+            <span style={{color:"#E8473F",fontWeight:700,fontSize:14}}>❌ Not quite. </span>
+            <span style={{color:"#aaa",fontSize:13}}>Answer: <strong style={{color:"#fff"}}>{q.answer}</strong></span>
+          </div>
+        )}
+
+        {/* Hint */}
+        {!feedback&&!hint&&(
+          <button onClick={()=>setHint(true)} style={S.hintBtn}>💡 Show hint (−5 pts)</button>
+        )}
+        {hint&&!feedback&&(
+          <div style={{background:"#111800",border:"1px solid #333",borderRadius:9,padding:"9px 13px",marginBottom:10,color:"#ccc0a0",fontSize:13}}>
+            💡 {q.hint}
+          </div>
+        )}
+
+        {/* Action */}
+        <button
+          onClick={feedback?next:isMC?check:(isType||isFill)?check:undefined}
+          style={{...S.btn,background:feedback?level.color:selected||(input.trim())?"#2a2a2a":"#111",color:feedback?"#000":selected||(input.trim())?"#aaa":"#333",marginTop:4,cursor:(feedback||selected||(input.trim()))?"pointer":"default"}}
+        >
+          {!feedback?"Check Answer ↵":idx===level.quiz.length-1?"See Results →":"Next Question →"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── RESULTS SCREEN ───────────────────────────────────────────────────────────
+
+function Results({level,result,nextLevel,onContinue,onReplay,onHome}){
+  const perfect=result.wrong.length===0;
+  const good=result.score>=level.quiz.length*8;
+
+  return(
+    <div style={S.page}>
+      <div style={S.card}>
+        <div style={{textAlign:"center",marginBottom:20}}>
+          <div style={{fontSize:56,marginBottom:8}}>{perfect?"🏆":good?"⭐":"💪"}</div>
+          <div style={{color:"#fff",fontSize:24,fontWeight:900}}>{perfect?"¡Perfecto!":good?"¡Bien hecho!":"¡Sigue así!"}</div>
+          <div style={{color:"#555",fontSize:13,marginTop:4}}>{level.name} — {level.subtitle}</div>
+        </div>
+
+        {/* Stats */}
+        <div style={{display:"flex",justifyContent:"center",gap:24,marginBottom:20}}>
+          {[
+            {v:result.score,l:"Points"},
+            {v:`${result.bestStreak}🔥`,l:"Best Streak"},
+            {v:`${level.quiz.length-result.wrong.length}/${level.quiz.length}`,l:"Correct"},
+          ].map(s=>(
+            <div key={s.l} style={{textAlign:"center"}}>
+              <div style={{color:"#fff",fontSize:26,fontWeight:800}}>{s.v}</div>
+              <div style={{color:"#555",fontSize:11}}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Review wrong */}
+        {result.wrong.length>0&&(
+          <div style={{background:"#110a0a",border:"1px solid #E8473F33",borderRadius:12,padding:"13px 14px",marginBottom:16}}>
+            <div style={{color:"#E8473F",fontWeight:700,fontSize:12,marginBottom:10,textTransform:"uppercase",letterSpacing:1}}>📝 Review These</div>
+            {result.wrong.map((w,i)=>(
+              <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8,gap:8}}>
+                <span style={{color:"#888",fontSize:12,flex:1}}>{w.question}</span>
+                <span style={{color:"#06D6A0",fontSize:12,fontWeight:700,textAlign:"right"}}>{w.answer}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* PR tip on perfect */}
+        {perfect&&(
+          <div style={{background:"#0a1a0a",border:"1px solid #06D6A033",borderRadius:12,padding:"12px 14px",marginBottom:16}}>
+            <div style={{color:"#06D6A0",fontSize:13,fontWeight:700,marginBottom:4}}>🇵🇷 ¡Wepa! Perfect score!</div>
+            <p style={{color:"#777",fontSize:13,margin:0,lineHeight:1.6}}>{level.prTip}</p>
+          </div>
+        )}
+
+        {/* Buttons */}
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button onClick={onHome} style={{...S.btn,flex:"0 0 auto",width:"auto",padding:"11px 14px",background:"#111",color:"#666",fontSize:12}}>🗺️ Map</button>
+          <button onClick={onReplay} style={{...S.btn,flex:"0 0 auto",width:"auto",padding:"11px 14px",background:"#1a1a1a",color:"#888",fontSize:12}}>🔄 Retry</button>
+          {nextLevel?(
+            <button onClick={onContinue} style={{...S.btn,flex:1,background:nextLevel.color,color:"#000",fontWeight:700}}>
+              {nextLevel.emoji} {nextLevel.name} →
+            </button>
+          ):(
+            <button onClick={onHome} style={{...S.btn,flex:1,background:"linear-gradient(135deg,#CE1126,#0033A0)",color:"#fff",fontWeight:700}}>
+              🎓 ¡Curso Completo!
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+
+function App(){
+  const [screen,setScreen]=useState("onboard"); // onboard|home|learn|quiz|result
+  const [levelId,setLevelId]=useState(1);
+  const [completed,setCompleted]=useState(new Set());
+  const [scores,setScores]=useState({});
+  const [totalScore,setTotalScore]=useState(0);
+  const [lastResult,setLastResult]=useState(null);
+
+  const level=LEVELS.find(l=>l.id===levelId);
+  const nextLevel=LEVELS.find(l=>l.id===levelId+1);
+
+  const open=id=>{setLevelId(id);setScreen("learn");};
+
+  const handleDone=res=>{
+    setLastResult(res);
+    setCompleted(c=>new Set([...c,levelId]));
+    setScores(s=>({...s,[levelId]:res.score}));
+    setTotalScore(t=>t+res.score);
+    setScreen("result");
+  };
+
+  return(
+    <>
+      {screen==="onboard"&&<Onboarding onStart={()=>setScreen("home")}/>}
+      {screen==="home"&&<Home completed={completed} scores={scores} totalScore={totalScore} onSelect={open}/>}
+      {screen==="learn"&&<Learn level={level} onQuiz={()=>setScreen("quiz")} onBack={()=>setScreen("home")}/>}
+      {screen==="quiz"&&<Quiz level={level} onDone={handleDone}/>}
+      {screen==="result"&&(
+        <Results
+          level={level}
+          result={lastResult}
+          nextLevel={nextLevel}
+          onContinue={()=>{setLevelId(levelId+1);setScreen("learn");}}
+          onReplay={()=>setScreen("learn")}
+          onHome={()=>setScreen("home")}
+        />
+      )}
+    </>
+  );
+}
+
+// ─── STYLES ──────────────────────────────────────────────────────────────────
+
+const S={
+  page:{
+    minHeight:"100vh",
+    background:"#080808",
+    display:"flex",
+    alignItems:"flex-start",
+    justifyContent:"center",
+    padding:"16px 12px 40px",
+    fontFamily:"'Segoe UI',system-ui,sans-serif",
+  },
+  card:{
+    background:"#111",
+    borderRadius:18,
+    padding:"22px 18px",
+    width:"100%",
+    maxWidth:460,
+    boxShadow:"0 32px 80px rgba(0,0,0,0.9)",
+  },
+  btn:{
+    width:"100%",
+    padding:"13px",
+    border:"none",
+    borderRadius:11,
+    fontSize:14,
+    fontWeight:600,
+    cursor:"pointer",
+    transition:"opacity .15s",
+    fontFamily:"inherit",
+  },
+  input:{
+    width:"100%",
+    padding:"13px",
+    borderRadius:11,
+    border:"1.5px solid",
+    fontSize:15,
+    color:"#fff",
+    outline:"none",
+    marginBottom:10,
+    transition:"border-color .15s,background .15s",
+    boxSizing:"border-box",
+    fontFamily:"inherit",
+  },
+  hintBtn:{
+    background:"transparent",
+    border:"1px dashed #222",
+    color:"#444",
+    borderRadius:8,
+    padding:"8px 14px",
+    fontSize:12,
+    cursor:"pointer",
+    marginBottom:10,
+    width:"100%",
+    fontFamily:"inherit",
+  },
+};
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
